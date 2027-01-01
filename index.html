@@ -6,91 +6,101 @@
   <title>Mihir Pratap Sah, data engineer</title>
   <meta name="description" content="Personal website of Mihir Pratap Sah, a data engineer at ProcDNA and the maker of Crickroid.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#000018">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
-  <div class="wrap profile">
-    <img src="assets/pfp/mihir.jpg" alt="Mihir Pratap Sah" width="150" height="150">
-    <div>
-      <h1>Mihir Pratap Sah</h1>
-      <p class="tagline">Data engineer at ProcDNA</p>
-      <nav aria-label="Main">
-        <a href="#work">Work</a>
-        <a href="#crickroid">Crickroid</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </div>
+<div class="page">
+
+  <header>
+    <h1>Welcome to Mihir's Home Page!</h1>
+    <div class="ticker"><p>Data engineer at ProcDNA *** 2x Databricks certified *** Now building Crickroid, cricket analytics for every ball of the IPL ***</p></div>
+  </header>
+
+  <div class="columns">
+
+    <nav aria-label="Main">
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#about">About me</a></li>
+        <li><a href="#work">What I do</a></li>
+        <li><a href="#crickroid">Crickroid</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <main>
+
+      <section id="about">
+        <h2>About me</h2>
+        <img class="photo" src="assets/pfp/mihir.jpg" alt="Mihir Pratap Sah" width="140" height="140">
+        <p>Hi, I'm <b>Mihir Pratap Sah</b>. I'm a data engineer with hands-on expertise in building high-quality data systems with Databricks, PySpark, Azure and AWS.</p>
+        <p>I've worked on warehousing and master data management for large-scale commercial analytics, and led data engineering on a Medical Affairs project. I also bring in-depth knowledge of the US pharmaceutical industry: its data sources, its processes, and what the business needs at each stage of drug development.</p>
+        <p><b>Tools I use:</b> Databricks | PySpark | SQL | Azure Data Factory | AWS | DataOps | Power BI</p>
+      </section>
+
+      <div class="rainbow"></div>
+
+      <section id="work">
+        <h2>What I do</h2>
+        <dl>
+          <dt>Analyst, ProcDNA</dt>
+          <dd><i>September 2026 to now</i></dd>
+
+          <dt>Associate Analyst, ProcDNA</dt>
+          <dd><i>July 2025 to September 2026</i>
+            <ul>
+              <li>Built and maintained ELT pipelines with SQL, PySpark and Databricks on Azure and AWS.</li>
+              <li>Owned a Medical Affairs project as its sole data engineer.</li>
+              <li>Cut data refresh time by 50%, with every refresh on time for business users.</li>
+              <li>Received the Quality Champion Award for quality and execution.</li>
+            </ul>
+          </dd>
+
+          <dt>Content writer, cricketbloggers</dt>
+          <dd><i>December 2020 to February 2021</i><br>
+            Wrote data-driven pieces on cricket, mostly the IPL.</dd>
+        </dl>
+        <p><b>Databricks certified:</b> Data Engineer Associate and Generative AI Engineer Associate.</p>
+        <p><b>Studied:</b> BTech in Computer Science, 2021 to 2025.</p>
+      </section>
+
+      <div class="rainbow"></div>
+
+      <section id="crickroid">
+        <h2>Crickroid <span class="new">NEW!</span></h2>
+        <div class="stripes"></div>
+        <p>Cricket analytics for fans, analysts and coaches. It covers every ball of the IPL since 2008 and the Women's Premier League since 2023.</p>
+        <table>
+          <tr><th scope="row">Matches</th><td>1,331</td></tr>
+          <tr><th scope="row">Balls</th><td>316,388</td></tr>
+          <tr><th scope="row">Built with</th><td>Python, DuckDB and dbt</td></tr>
+        </table>
+        <p>The data goes through a tested pipeline, and the app does its calculations in your browser.</p>
+        <div class="stripes"></div>
+      </section>
+
+      <div class="rainbow"></div>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <p>Message me on LinkedIn or X.</p>
+        <p class="badges">
+          <a class="gh" href="https://github.com/mihrpsah">GitHub</a>
+          <a class="li" href="https://www.linkedin.com/in/mihrpsah">LinkedIn</a>
+          <a class="x" href="https://x.com/mihrpsah">X</a>
+        </p>
+      </section>
+
+    </main>
   </div>
-</header>
 
-<main class="wrap">
+  <footer>
+    <p>Last updated: 2 January 2027<br>&copy; 2027 Mihir Pratap Sah</p>
+  </footer>
 
-  <section id="about">
-    <h2>About me</h2>
-    <p>I'm a data engineer with hands-on expertise in building high-quality data systems with Databricks, PySpark, Azure and AWS.</p>
-    <p>I've worked on warehousing and master data management for large-scale commercial analytics, and led data engineering on a Medical Affairs project. I also bring in-depth knowledge of the US pharmaceutical industry: its data sources, its processes, and what the business needs at each stage of drug development.</p>
-    <ul class="tags" aria-label="Skills">
-      <li>Databricks</li>
-      <li>PySpark</li>
-      <li>SQL</li>
-      <li>Azure Data Factory</li>
-      <li>AWS</li>
-      <li>DataOps</li>
-      <li>Power BI</li>
-    </ul>
-  </section>
-
-  <section id="work">
-    <h2>What I do</h2>
-    <ul class="list">
-      <li>
-        <h3>Analyst, ProcDNA</h3>
-        <p class="when">September 2026 to now</p>
-      </li>
-      <li>
-        <h3>Associate Analyst, ProcDNA</h3>
-        <p class="when">July 2025 to September 2026</p>
-        <ul class="points">
-          <li>Built and maintained ELT pipelines with SQL, PySpark and Databricks on Azure and AWS.</li>
-          <li>Owned a Medical Affairs project as its sole data engineer.</li>
-          <li>Cut data refresh time by 50%, with every refresh on time for business users.</li>
-          <li>Received the Quality Champion Award for quality and execution.</li>
-        </ul>
-      </li>
-      <li>
-        <h3>Content writer, cricketbloggers</h3>
-        <p class="when">December 2020 to February 2021</p>
-        <p>Wrote data-driven pieces on cricket, mostly the IPL.</p>
-      </li>
-    </ul>
-    <p><strong>Databricks certified:</strong> Data Engineer Associate and Generative AI Engineer Associate.</p>
-    <p><strong>Studied:</strong> BTech in Computer Science, 2021 to 2025.</p>
-  </section>
-
-  <section id="crickroid">
-    <h2>What I'm building</h2>
-    <div class="feature">
-      <h3>Crickroid</h3>
-      <p>Cricket analytics for fans, analysts and coaches. It covers every ball of the IPL since 2008 and the Women's Premier League since 2023: 1,331 matches and 316,388 balls so far.</p>
-      <p>The data goes through a tested pipeline in Python, DuckDB and dbt, and the app does its calculations in your browser.</p>
-    </div>
-  </section>
-
-  <section id="contact">
-    <h2>Contact</h2>
-    <p>Message me on LinkedIn or X.</p>
-    <p class="buttons">
-      <a href="https://github.com/mihrpsah">GitHub</a>
-      <a href="https://www.linkedin.com/in/mihrpsah">LinkedIn</a>
-      <a href="https://x.com/mihrpsah">X</a>
-    </p>
-  </section>
-
-</main>
-
-<footer class="wrap">&copy; 2026 Mihir Pratap Sah</footer>
+</div>
 
 </body>
 </html>
