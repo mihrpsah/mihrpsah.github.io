@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MihirTracks</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' aria-hidden='true'%3E%3Crect width='64' height='64' rx='15' fill='%23151a26'/%3E%3Cg fill='none' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.500 52V22a8.500 8.500 0 0 1 15.200-5.200L32 26l7.300-9.200A8.500 8.500 0 0 1 54.500 22v30' stroke='%234d94ff'/%3E%3Cpath d='M17.500 52V24.500c0-1.500 1.600-2.100 2.500-1L32 38.500l12-15c.9-1.100 2.500-.5 2.500 1V52' stroke='%23ff5c7a'/%3E%3Cpath d='M25.200 52V42l6.800 8.200 6.800-8.200v10' stroke='%23ffc233'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+/* Direction (unslop skill): a lap log for one person's work. Brisk, exact, plain-spoken.
+   World: running track, timing sheets. Neutral greys, one cobalt accent, red only for late.
+   Moment: the open and overdue chart. Signature: a pair of lane lines, in the mark and under the open tab. */
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#141415);--panel:light-dark(#fff,#19191b);--soft:light-dark(#f4f4f5,#232325);--ink:light-dark(#171717,#ededed);--sec:light-dark(#525252,#b0b0b5);--mut:light-dark(#6e6e6e,#919197);--line:light-dark(#17171717,#ededed17);--edge:light-dark(#1717172e,#ededed33);--good:light-dark(#1f6fd0,#338ced);--acc:light-dark(#1f6fd0,#74b1f6);--late:light-dark(#dc2626,#e5484d);--pink:light-dark(#c81e1e,#f27a7d);--none:light-dark(#8c8c92,#85858b);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--btn:light-dark(#171717,#ededed);--btnink:light-dark(#fff,#171717);--k-blue:#2f7de1;--k-teal:#0d9f9a;--k-green:#2f9e44;--k-olive:#8a9a1f;--k-amber:#d99000;--k-orange:#ee7226;--k-rose:#e0527f;--k-purple:#8b5cd6;--k-brown:#9a6b4b;--k-slate:#6b7a90;--k-red:#dc2f2f;--ctl:36px;--ease:cubic-bezier(.22,1,.36,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(pointer:coarse){:root{--ctl:44px}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/20px Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:18px;font-weight:500;line-height:24px}h3{font-size:15px;font-weight:500}
+b{font-weight:500}
+button,input,select,textarea{font:inherit;color:inherit}
+@media(pointer:coarse){input,select,textarea{font-size:16px!important}}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.band{padding-inline:max(2.5vw,16px)}
+.band>*{max-width:1440px;margin-inline:auto}
+#top{background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:0 32px;min-height:64px}
+.bar h1{font-size:17px;line-height:20px;font-weight:600;display:flex;align-items:center;gap:8px}#logo{width:32px;height:32px;flex:none}
+#tabs{display:flex;gap:24px;align-self:stretch;margin-right:auto}
+#tabs button{color:var(--sec);position:relative;min-height:44px}
+#tabs button:hover,#tabs [aria-current=page]{color:var(--ink)}
+#tabs [aria-current=page]{font-weight:500}
+#tabs [aria-current=page]::after{content:"";position:absolute;inset:auto 0 0;height:6px;border-block:2px solid var(--acc)}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:4px;margin-left:auto}
+.seg button{min-height:calc(var(--ctl) - 4px);padding:0 12px;border-radius:6px;color:var(--sec)}
+.seg [aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:0 1px 2px #0000000d,0 0 0 1px var(--line)}
+#stats{display:flex;gap:4px;margin-block:8px 16px;overflow-x:auto}
+#stats button{padding:8px 12px;border-radius:8px;color:var(--sec);min-width:112px;flex:none}
+#stats b{display:block;font-size:24px;line-height:28px;color:var(--ink)}
+#stats button:hover{background:var(--soft)}
+#stats [aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#stats .hot b{color:var(--pink)}
+#banner{background:var(--soft);border-bottom:1px solid var(--line);padding-block:8px}
+#banner>div{display:flex;gap:0 16px;align-items:center;flex-wrap:wrap}
+#banner button{min-height:var(--ctl);color:var(--acc);font-weight:500}
+main{padding-top:24px;padding-bottom:80px}
+.in{min-height:var(--ctl);border:1px solid var(--edge);border-radius:8px;background:var(--panel);padding:4px 12px;width:100%}
+select.in{padding-right:4px}
+textarea.in{resize:vertical;min-height:88px;padding-block:8px}
+.in::placeholder,#cap::placeholder{color:var(--mut);opacity:1}
+.btn{min-height:var(--ctl);padding:0 16px;border-radius:8px;background:var(--btn);color:var(--btnink);font-weight:500;white-space:nowrap;text-align:center}
+.btn.two{background:none;color:inherit;box-shadow:inset 0 0 0 1px var(--edge)}.btn.two:hover{background:var(--soft)}
+.btn.bad{background:none;color:var(--pink);padding-inline:0}
+.btn:disabled{opacity:.5;cursor:default}
+.lnk{min-height:var(--ctl);color:var(--sec)}.lnk:hover{color:var(--ink)}
+.vb{display:flex;gap:8px}.vb input{flex:1}
+#filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;align-items:center}
+#filters .in{width:auto;flex:0 1 180px}
+#filters .lnk{flex:none;padding:0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:400;color:var(--mut);padding:0 8px;border-bottom:1px solid var(--edge);white-space:nowrap}
+th button{min-height:36px;color:inherit}th button:hover{color:var(--ink)}
+th[aria-sort] button{color:var(--ink)}th[aria-sort=ascending] button::after{content:" ↑"}th[aria-sort=descending] button::after{content:" ↓"}
+#tt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+#tt tbody tr:hover{background:var(--soft)}
+.cell{min-height:28px;min-width:44px;padding:4px 8px;margin:0 -8px;border-radius:6px;text-align:left}
+button.cell:hover{background:light-dark(#e8e8ea,#323235)}
+.unset{color:var(--mut)}
+#tt .ed{min-height:28px;padding:0 4px;min-width:124px}
+.nm{min-width:220px;max-width:440px}
+.nm button{font-size:15px;font-weight:500;padding:4px 0;min-height:28px;overflow-wrap:anywhere}
+.nm p{color:var(--sec);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.no{color:var(--mut);line-height:28px}
+.tick{width:20px;height:20px;margin:4px 0;border:1px solid var(--mut);border-radius:6px;display:grid;place-items:center;position:relative}
+.tick::before{content:"";position:absolute;inset:-12px}
+.tick svg{width:14px;height:14px;opacity:0;stroke:#fff}
+.tick:hover svg{opacity:.6;stroke:var(--ink)}
+.tick[aria-pressed=true]{background:var(--good);border-color:var(--good)}.tick[aria-pressed=true] svg{opacity:1;stroke:#fff}
+.sub{display:block;font-size:13px;color:var(--mut);white-space:nowrap}.sub.l,.l{color:var(--pink)}
+.chip,.own,.cr{--h:var(--none);display:inline-flex;align-items:center;gap:8px;max-width:100%;overflow-wrap:anywhere}
+.chip,.cr{padding:0 8px;min-height:24px;border-radius:6px;background:color-mix(in srgb,var(--h) 15%,var(--panel));color:color-mix(in srgb,var(--h) 55%,var(--ink));margin:-2px 0}
+.own::before{content:attr(data-i);flex:none;width:20px;height:20px;border-radius:10px;background:color-mix(in srgb,var(--h) 78%,#000);color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:500}
+.cr i{display:inline-flex;gap:2px;align-items:end}.cr i::before,.cr i::after,.cr i b{content:"";width:3px;background:color-mix(in srgb,var(--h) 30%,transparent);border-radius:1px}
+.cr i::before{height:4px}.cr i b{height:8px}.cr i::after{height:12px}
+.cr i::before,.c1 i b,.c2 i b,.c1 i::after{background:var(--h)}
+.c1{--h:var(--k-red)}.c2{--h:var(--k-amber)}.c3{--h:var(--k-green)}
+.k-blue{--h:var(--k-blue)}.k-teal{--h:var(--k-teal)}.k-green{--h:var(--k-green)}.k-olive{--h:var(--k-olive)}.k-amber{--h:var(--k-amber)}.k-orange{--h:var(--k-orange)}.k-rose{--h:var(--k-rose)}.k-purple{--h:var(--k-purple)}.k-brown{--h:var(--k-brown)}.k-slate{--h:var(--k-slate)}.k-red{--h:var(--k-red)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--h,var(--none));margin-right:8px}
+.pal{display:flex;flex-wrap:wrap;gap:8px}.pal button,.op .pc{width:32px;height:32px;border-radius:8px;background:var(--h);flex:none}.pal [aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.op+.pal{margin:8px 0 12px}
+.empty{padding:48px 0;max-width:34em}.empty p{color:var(--sec);margin:8px 0 16px}
+/* notes */
+#capture{background:var(--panel);border:1px solid var(--edge);padding:12px;border-radius:12px}
+#capture textarea{display:block;width:100%;border:0;background:none;resize:vertical;min-height:80px;padding:4px;margin-bottom:8px}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#capture .in{width:auto;flex:1 1 180px;max-width:320px}#capB{margin-left:auto}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs:empty{display:none}#capT{margin-bottom:8px}
+.thumbs span{position:relative}.thumbs img{height:76px;border-radius:4px;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;background:#171717;color:#fff;width:28px;height:28px;border-radius:6px;text-align:center}
+#nf{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 16px}#nf .in{width:auto;flex:0 1 180px}#nf #n_q{flex:1 1 220px}
+#wall{columns:272px;column-gap:16px}
+.note{break-inside:avoid;margin:0 0 16px;border-radius:12px;padding:16px 16px 8px;box-shadow:inset 0 0 0 1px var(--line)}
+.yellow{background:light-dark(#fbf7e8,#2b2920)}.pink{background:light-dark(#faf0f2,#2e2427)}.blue{background:light-dark(#eef4fa,#20282f)}.green{background:light-dark(#f0f6ec,#232b22)}
+.note h3{margin-bottom:4px;overflow-wrap:anywhere}
+.note .tx{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:hidden}
+.note .tx.cut{-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.note a,.note .tk{color:var(--acc)}.note img{display:block;max-width:100%;max-height:260px;border-radius:4px;margin-top:8px}
+.note .tk{display:block;margin-top:8px;font-size:14px;min-height:28px;overflow-wrap:anywhere}
+.note footer{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;font-size:13px;margin-top:8px;color:var(--sec)}.note footer span{flex:1 0 100%}.note footer button{min-height:var(--ctl)}.note footer button:hover{color:var(--ink)}
+/* panes and dialogs */
+dialog{border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 24px);box-shadow:0 8px 24px #0000001f,0 0 0 1px var(--line)}
+dialog::backdrop{background:#00000066}
+dialog form{padding:24px;display:grid;gap:16px}
+#dT{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(480px,100vw);max-width:100vw;border-radius:16px 0 0 16px}#dT form{min-height:100%;display:flex;flex-direction:column}#dT .acts{margin-top:auto}
+@media(max-width:560px){#dT{border-radius:0}dialog form{padding:16px}}
+#ask{position:fixed;z-index:15;background:var(--panel);border-radius:12px;box-shadow:0 8px 24px #00000024,0 0 0 1px var(--edge);padding:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 16px)}#ask span{padding:0 8px}#ask .del{background:light-dark(#c81e1e,#c93a3f);color:#fff}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--sec)}label .in{font-size:15px;color:var(--ink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px}.acts .bad{margin-right:auto}
+.err{color:var(--pink)}.err:empty{display:none}
+.tn button[data-n]{display:block;width:100%;padding:8px 12px;margin-top:8px;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{display:flex;gap:8px}.sw button{width:var(--ctl);height:var(--ctl);border-radius:8px;box-shadow:inset 0 0 0 1px var(--edge)}.sw [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.op{display:flex;gap:8px;align-items:center;margin-top:8px}.op span{font-size:13px;color:var(--mut);flex:none;width:64px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#232325;color:#ededed;border-radius:12px;box-shadow:0 8px 24px #00000033,inset 0 0 0 1px #ffffff1f;padding:4px 16px;display:flex;gap:16px;align-items:center;min-height:48px;max-width:calc(100vw - 24px);z-index:9}
+#toast button{color:#74b1f6;font-weight:500;min-height:40px}
+/* analytics */
+#anHead{margin-block:8px 16px}#anHead h2:empty{display:none}
+#af{display:flex;flex-wrap:wrap;gap:8px}#af .in{width:auto;flex:0 1 180px}
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+.kp b{display:block;font-size:28px;line-height:32px;margin:4px 0}.kp small{display:block;color:var(--mut);font-size:13px;line-height:16px}.kp small:first-child{color:var(--sec);font-size:14px}.kp .l{color:var(--pink)}
+.lead{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:32px}
+.card{background:var(--panel);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:24px}
+.lead .ch{height:320px;--dot:var(--panel)}
+.trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 40px;margin-top:40px}
+.sec{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.sub2{color:var(--mut);font-size:14px}
+.leg{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;line-height:16px;color:var(--sec);margin-top:8px}.leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:8px;vertical-align:3px}
+.ch{position:relative;height:168px;margin-top:12px;touch-action:pan-y}.ch svg{display:block;width:100%;height:100%;overflow:visible}.ch text{font-size:13px;fill:var(--mut)}.ch .ev{fill:var(--ink);font-weight:500}.ch .gr{stroke:var(--line)}.ch .cx{stroke:var(--mut);visibility:hidden}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#232325;color:#ededed;border-radius:8px;box-shadow:inset 0 0 0 1px #ffffff1f;padding:8px 12px;font-size:13px;white-space:pre-line}
+.fo{list-style:none;padding:0;margin:8px 0 -12px}.fo li+li{border-top:1px solid var(--line)}.fo button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;width:100%;padding:12px 0;align-items:baseline}.fo b{overflow-wrap:anywhere}.fo small{font-size:13px;color:var(--mut)}.fo .dn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px;color:var(--sec)}.fo small.l{color:var(--pink)}
+.ins{margin:4px 0 0;padding:0;list-style:none;font-size:14px;color:var(--sec)}.ins li{padding:8px 0}.ins li+li{border-top:1px solid var(--line)}
+.bt{margin-top:24px}.bt td{padding:12px 8px;border-bottom:1px solid var(--line)}.bt td+td,.bt th+th{text-align:right}.bt th{height:36px}
+.hd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.hd .in{width:auto}
+details summary{cursor:pointer;min-height:var(--ctl);color:var(--sec)}
+@media(max-width:1100px){.trends{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}.lead{grid-template-columns:minmax(0,1fr)}.lead .ch{height:260px}}
+@media(max-width:760px){
+#tt,#tt tbody{display:block}#tt thead{display:none}
+#tt tr{display:flex;flex-wrap:wrap;gap:4px 20px;padding:12px 0 12px 36px;position:relative;border-bottom:1px solid var(--line)}
+#tt td{border:0;padding:0}#tt .td-d{position:absolute;left:0;top:12px}
+#tt .nm{flex:1 0 calc(100% - 52px);max-width:none;min-width:0}
+#tt td[data-l]::before{content:attr(data-l);display:block;font-size:13px;line-height:16px;color:var(--mut)}
+.cell{min-height:36px}}
+@media(min-width:761px){#sortm{display:none}}
+@media(max-width:640px){.bar{flex-wrap:wrap;padding-top:12px}#tabs{order:3;flex:1 0 100%}#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}#stats button{padding:8px 4px;font-size:13px;line-height:16px;min-width:0;vertical-align:top;display:flex;flex-direction:column}#stats b{font-size:20px;line-height:24px}}
+@media(max-width:560px){.trends{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}#af .in,#filters .in{flex:1 1 40%}.card{padding:16px}.opt{display:none}.bt td,.bt th{padding-inline:4px}.bt th{white-space:normal;vertical-align:bottom}}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .15s var(--ease),color .15s var(--ease)}#dT[open]{animation:sl .3s var(--ease)}#ask:not([hidden]){animation:po .18s var(--ease)}@keyframes sl{from{transform:translateX(32px);opacity:0}}@keyframes po{from{transform:translateY(-6px);opacity:0}}}
+</style></head><body>
+<style>
+#gate{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px}
+#gate form{display:grid;gap:16px;width:min(280px,100%);padding:0}#gate svg{width:72px;height:72px}
+#gate .in{font-size:24px!important;letter-spacing:.3em;min-height:56px}#gate .btn{min-height:44px}
+body.locked{overflow:hidden}body.locked>:not(#gate){visibility:hidden}
+</style>
+<div id="gate"><form><div id="gL"></div><h2>MihirTracks</h2><label>Access code<input class="in" id="gC" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required></label><p class="err" id="gE" role="alert"></p><button class="btn" id="gB">Open</button></form></div>
+<script>
+{
+/* The code screen keeps casual visitors out of the page. It is not what protects the data:
+   tasks never leave the browser they were typed in, so this file holds none of them. */
+document.body.classList.add('locked');
+const SALT='cd6c98a431e5b2b9b4b664438c1c0e1f',HASH='c33dc63ea2806c476ac503a23cc98572ae62eccdb06d20b4901a29cf2f410c8e',N=600000,g=i=>document.getElementById(i),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
+let open;const unlocked=new Promise(r=>open=r);
+const pass=()=>{document.body.classList.remove('locked');g('gate').remove();open()};
+const derive=async c=>hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:N,salt:Uint8Array.from(SALT.match(/../g),h=>parseInt(h,16))},await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveBits']),256));
+addEventListener('DOMContentLoaded',()=>{const l=document.querySelector('#logo').cloneNode(true);l.removeAttribute('id');g('gL')?.append(l)});
+g('gate').querySelector('form').onsubmit=async e=>{e.preventDefault();const E=g('gE'),b=g('gB');
+ const wait=Math.ceil((+get(localStorage,'mt_wait')-Date.now())/1000);if(wait>0){E.textContent=`Too many tries. Wait ${wait} seconds`;return}
+ b.disabled=true;E.textContent='';
+ try{if(await derive(g('gC').value)===HASH){put(localStorage,'mt_tries',0);put(sessionStorage,'mt_open',HASH);pass();return}
+  const t=+get(localStorage,'mt_tries')+1;put(localStorage,'mt_tries',t%5);if(t>=5)put(localStorage,'mt_wait',Date.now()+30000);E.textContent='Wrong code'}catch{E.textContent='This browser cannot check the code'}
+ b.disabled=false;g('gC').value='';g('gC').focus()};
+if(get(sessionStorage,'mt_open')===HASH)pass();else g('gC').focus();
+
+/* Storage in this browser, shaped like the store the page uses on claude.ai. */
+window.MT_LOCAL=true;
+const idb=new Promise((y,n)=>{const q=indexedDB.open('mihirtracks',1);q.onupgradeneeded=()=>{q.result.createObjectStore('docs');
+  [['a41f09c2d7e6','Development'],['b7e20d5518fa','Tweak'],['c93ad4160b7e','Rubbish'],['d05c8ef2a913','Goodwill']].forEach(([i,name],k)=>q.transaction.objectStore('docs').put({kind:'type',name,order:k+1},'options/'+i))};
+ q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();y(q.result)};q.onerror=()=>n(q.error);q.onblocked=()=>n(new Error('blocked'))});
+const act=async(mode,f)=>{const d=await idb;return new Promise((y,n)=>{const t=d.transaction('docs',mode),s=t.objectStore('docs');let out;f(s,v=>out=v);t.oncomplete=()=>y(out);t.onerror=t.onabort=()=>n({code:t.error?.name==='QuotaExceededError'?'quota_exceeded':'unavailable',message:String(t.error)})})};
+const subs={},bc='BroadcastChannel'in window?new BroadcastChannel('mihirtracks'):null;
+const list=c=>act('readonly',(s,ret)=>{const out=[],q=s.openCursor(IDBKeyRange.bound(c+'/',c+'/\uffff'));q.onsuccess=()=>{const k=q.result;if(k){const v=k.value;out.push({id:k.key.slice(c.length+1),exists:true,data:()=>v});k.continue()}else ret(out)}});
+const tell=async c=>{const docs=await list(c);(subs[c]||[]).forEach(f=>f({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}))};
+if(bc)bc.onmessage=e=>tell(e.data);
+const done=c=>{bc?.postMessage(c);return tell(c)};
+const db={doc(p){const c=p.split('/')[0];return{
+  set:d=>act('readwrite',s=>s.put(d,p)).then(()=>done(c)),
+  update:d=>act('readwrite',s=>{const q=s.get(p);q.onsuccess=()=>{if(q.result)s.put({...q.result,...d},p);else s.transaction.abort()}}).then(()=>done(c)),
+  delete:()=>act('readwrite',s=>s.delete(p)).then(()=>done(c))}},
+ collection:c=>({onSnapshot(f,err){(subs[c]??=[]).push(f);tell(c).catch(e=>err?.(e))}})};
+const assets={upload:b=>new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y({id:f.result});f.onerror=()=>n({code:'upstream_error'});f.readAsDataURL(b)})};
+const downloads={save({filename,data}){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data]));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return Promise.resolve()}};
+window.claude={use:n=>unlocked.then(()=>{navigator.storage?.persist?.().catch(()=>{});return{db,assets,downloads}[n]||null})};
+}
+</script>
+
+<header id="top" class="band">
+ <div class="bar"><h1><svg id="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#151a26"/><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 52V22a8.500 8.500 0 0 1 15.200-5.200L32 26l7.300-9.200A8.500 8.500 0 0 1 54.500 22v30" stroke="#4d94ff"/><path d="M17.500 52V24.500c0-1.500 1.600-2.100 2.500-1L32 38.500l12-15c.9-1.100 2.500-.5 2.500 1V52" stroke="#ff5c7a"/><path d="M25.200 52V42l6.800 8.200 6.800-8.200v10" stroke="#ffc233"/></g></svg>MihirTracks</h1>
+  <nav id="tabs" aria-label="Work pages"><button data-go="tasks">Tasks</button><button data-go="notes">Notes</button><button data-go="analytics">Analytics</button></nav>
+  <div class="seg" role="group" aria-label="View"><button id="vW" aria-pressed="true">Work</button><button id="vP" aria-pressed="false">Personal</button></div></div>
+ <div id="stats" role="group" aria-label="Show tasks"></div>
+ <div id="anHead" hidden><h2 id="anT"></h2><div id="af">
+  <select class="in" id="a_p" aria-label="Time period"><option value="d7">Last 7 days</option><option value="w4">Last 4 weeks</option><option value="w12">Last 12 weeks</option><option value="m6">Last 6 months</option><option value="m12">Last 12 months</option></select>
+  <select class="in" id="a_owner" aria-label="Upstream owner"></select><select class="in" id="a_type" aria-label="Type"></select><select class="in" id="a_stream" aria-label="Workstream"></select></div></div>
+</header>
+<div id="banner" class="band" role="status" hidden><div><span id="bT"></span><button id="bB" hidden></button></div></div>
+<main class="band"><div id="pTasks">
+ <div class="vb"><input class="in" id="f_q" type="search" placeholder="Search tasks" aria-label="Search tasks"><button class="btn" id="addB">Add task</button></div>
+ <div id="filters"><select class="in" id="f_stream" aria-label="Workstream"></select><select class="in" id="f_type" aria-label="Type"></select><select class="in" id="f_owner" aria-label="Upstream owner"></select><select class="in" id="f_crit" aria-label="Criticality"></select>
+ <select class="in" id="sortm" aria-label="Sort by"><option value="">Sort: most urgent</option><option value="no">Serial no.</option><option value="name">Name</option><option value="crit">Criticality</option><option value="logged">Logged</option><option value="due">End date</option></select>
+ <button class="lnk" id="f_clear" hidden>Clear filters</button><button class="lnk" id="bLists">Edit lists</button><button class="lnk" id="bCsv" hidden>Download CSV</button><button class="lnk" id="bBak">Backup</button></div>
+ <div class="scroll" id="tw"></div></div>
+<div id="pNotes" hidden>
+ <form id="capture"><textarea id="cap" placeholder="Type or paste a note, link or screenshot" aria-label="New note"></textarea><div class="thumbs" id="capT"></div>
+ <div class="crow"><select class="in" id="capK" aria-label="Link to a task"></select><button type="button" class="btn two" id="capI">Add image</button><button class="btn" id="capB">Save note</button></div></form>
+ <div id="nf"><input class="in" id="n_q" type="search" placeholder="Search notes" aria-label="Search notes"><select class="in" id="n_f" aria-label="Show notes"><option value="">All notes</option><option value="l">Linked to a task</option><option value="s">Standalone</option></select></div>
+ <div id="wall"></div></div>
+<div id="pAn" hidden></div>
+<div id="pPers" hidden><div class="empty"><h2>Nothing here yet</h2></div></div>
+</main>
+<dialog id="dT" aria-labelledby="dTh"><form id="fT"><h2 id="dTh" tabindex="-1" autofocus style="outline:0"></h2>
+ <label>Task name<input class="in" id="t_name" required maxlength="300" autocomplete="off"></label>
+ <label>Description<textarea class="in" id="t_desc"></textarea></label>
+ <div class="g2"><label>Workstream<select class="in" id="t_stream"></select></label><label>Type<select class="in" id="t_type"></select></label><label>Upstream owner<select class="in" id="t_owner"></select></label><label>Criticality<select class="in" id="t_crit"></select></label></div>
+ <div class="g3"><label>Logged<input class="in" type="date" id="t_logged" required></label><label>End date (target)<input class="in" type="date" id="t_due"></label><label>Closed on<input class="in" type="date" id="t_closed"></label></div>
+ <p class="sub2" id="t_hist" hidden></p>
+ <div class="tn"><div class="hd"><h3>Notes</h3><button type="button" class="lnk" id="t_note">Save and add a note</button></div><div id="t_notes"></div></div>
+ <p class="err" id="t_err" role="alert"></p>
+ <div class="acts"><button type="button" class="btn bad" id="t_del">Delete</button><button type="button" class="btn two" data-x>Cancel</button><button type="button" class="btn two" id="t_more">Add and start another</button><button class="btn" id="t_ok">Save task</button></div></form></dialog>
+<dialog id="dN" aria-labelledby="dNh"><form id="fN"><h2 id="dNh">Note</h2>
+ <label>Title (optional)<input class="in" id="n_title" maxlength="200" autocomplete="off"></label>
+ <label>Note<textarea class="in" id="n_body" style="min-height:220px"></textarea></label><div class="thumbs" id="n_T"></div>
+ <label>Linked task<select class="in" id="n_task"></select></label>
+ <div class="crow"><div class="sw" id="n_sw" role="group" aria-label="Colour"></div><button type="button" class="btn two" id="n_img">Add image</button></div>
+ <p class="err" id="n_err" role="alert"></p>
+ <div class="acts"><button type="button" class="btn bad" id="n_del">Delete</button><button type="button" class="btn two" data-x>Cancel</button><button class="btn">Save note</button></div></form></dialog>
+<dialog id="dO" aria-labelledby="dOh"><form id="fO"><h2 id="dOh"></h2><label>Name<input class="in" id="o_name" required maxlength="80" autocomplete="off"></label><div id="o_colw"><span class="sub2">Colour</span><div class="pal" id="o_col" role="group" aria-label="Colour" style="margin-top:8px"></div></div><p class="err" id="o_err" role="alert"></p><div class="acts" style="justify-content:end"><button type="button" class="btn two" data-x>Cancel</button><button class="btn">Add</button></div></form></dialog>
+<dialog id="dL" aria-labelledby="dLh"><form id="fL"><h2 id="dLh">Edit lists</h2><p class="sub2">Only entries with no tasks can be removed.</p><div id="lists"></div><div class="acts" style="justify-content:end"><button type="button" class="btn" data-x>Done</button></div></form></dialog>
+<dialog id="dB" aria-labelledby="dBh"><form id="fB"><h2 id="dBh">Backup</h2><p class="sub2" id="bakT"></p><div class="crow"><button type="button" class="btn" id="bakD">Download backup</button><button type="button" class="btn two" id="bakR">Restore from file</button></div><p class="sub2">Restoring adds to what is here. Tasks already here are updated, not doubled.</p><p class="err" id="bakE" role="status"></p><div class="acts" style="justify-content:end"><button type="button" class="btn two" data-x>Close</button></div></form></dialog>
+<input type="file" id="bakF" accept="application/json,.json" hidden>
+<input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+<div id="ask" role="alertdialog" aria-labelledby="askT" hidden><span id="askT"></span><button class="btn" id="askY"></button><button class="btn two" id="askN">Cancel</button></div><div id="toast" role="status" hidden><span></span><button></button></div><div id="tip" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+P2(d.getMonth()+1)+'-'+P2(d.getDate());
+const today=()=>iso(new Date()),okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||''),D=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)};
+const num=s=>{const[a,b,c]=s.split('-');return Date.UTC(+a,b-1,+c)/864e5},diff=(a,b)=>num(b)-num(a);
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const fmt=s=>{if(!okD(s))return'';const[y,m,d]=s.split('-');return+d+' '+MO[m-1]+(y==new Date().getFullYear()?'':' '+y.slice(2))};
+const pl=(n,w)=>n+' '+w+(n===1?'':'s'),rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>P2(b.toString(16))).join('');
+const CR=[['1','High'],['2','Medium'],['3','Low']],KN={stream:'Workstream',type:'Type',owner:'Upstream owner'},ALLN={stream:'All workstreams',type:'All types',owner:'All owners'},COL=['yellow','pink','blue','green'];
+const LS={get(k){try{return JSON.parse(localStorage.getItem('mt_'+k))}catch{return null}},set(k,v){try{localStorage.setItem('mt_'+k,JSON.stringify(v))}catch{}}};
+
+/* ---- storage: live db, or an in-memory copy for the sample ---- */
+let db=null,assets=null,downloads=null,sample=false;
+const live={tasks:[],notes:[],options:[]},ready={},fake={tasks:[],notes:[],options:[]};
+let trouble='',waiting=true;
+const S=()=>sample?fake:live,canWrite=()=>sample||(db&&ready.tasks&&ready.options&&ready.notes&&!trouble);
+const q={};
+const line=(p,f)=>q[p]=(q[p]||Promise.resolve()).catch(()=>{}).then(f);
+const errT=e=>e?.code==='quota_exceeded'?'Storage is full, so this was not saved.':'This was not saved. Check your connection and try again.';
+async function put(c,id,data){
+ if(sample){const a=fake[c],i=a.findIndex(x=>x.id===id);i<0?a.push({...data,id}):a[i]={...data,id};draw();return}
+ if(!canWrite())throw{code:'unavailable'};
+ await line(c+id,()=>db.doc(c+'/'+id).set(data))}
+async function patch(c,id,f){
+ if(sample){const a=fake[c],i=a.findIndex(x=>x.id===id);if(i>=0)a[i]={...a[i],...f};draw();return}
+ if(!canWrite())throw{code:'unavailable'};
+ await line(c+id,()=>db.doc(c+'/'+id).update(f))}
+async function del(c,id){
+ if(sample){fake[c]=fake[c].filter(x=>x.id!==id);draw();return}
+ if(!canWrite())throw{code:'unavailable'};
+ await line(c+id,()=>db.doc(c+'/'+id).delete())}
+const body=o=>{const{id,...r}=o;return r};
+const opt=(k)=>S().options.filter(o=>o.kind===k).sort((a,b)=>(a.order??1e9)-(b.order??1e9)||String(a.name).localeCompare(b.name));
+const oname=id=>S().options.find(o=>o.id===id)?.name||'';
+const PAL=['blue','orange','teal','purple','amber','rose','green','brown','olive','slate'];
+// Entries saved without a colour take one from their place in the list.
+const colOf=o=>PAL.includes(o.color)?o.color:PAL[(opt(o.kind).findIndex(x=>x.id===o.id)+(o.kind==='owner'?3:0)+10)%10];
+const freeCol=k=>{const u=opt(k).map(colOf);return PAL.find(c=>!u.includes(c))||PAL[u.length%10]};
+const look=id=>{const o=S().options.find(o=>o.id===id);if(!o)return'';const n=esc(o.name);return o.kind==='stream'?`<span class="chip k-${colOf(o)}">${n}</span>`:o.kind==='owner'?`<span class="own k-${colOf(o)}" data-i="${esc([...String(o.name).trim()][0]?.toUpperCase()||'')}">${n}</span>`:n};
+const pal=c=>PAL.map(k=>`<button type="button" class="k-${k}" data-k="${k}" aria-label="${k}" aria-pressed="${k===c}"></button>`).join('');
+const task=id=>S().tasks.find(t=>t.id===id);
+const nextNo=()=>S().tasks.reduce((m,t)=>Math.max(m,+t.no||0),0)+1;
+
+/* ---- toast ---- */
+let tT,tEnd;
+function toast(m,b,f,end){clearTimeout(tT);tEnd?.();tEnd=end;const t=$('toast');t.hidden=false;t.children[0].textContent=m;const x=t.children[1];x.hidden=!b;x.textContent=b||'';x.onclick=()=>{tEnd=null;t.hidden=true;f()};tT=setTimeout(()=>{t.hidden=true;tEnd?.();tEnd=null},8000)}
+const tryit=p=>p.catch(e=>toast(errT(e)));
+
+/* ---- two-step confirmation beside the button that was pressed ---- */
+let askBy=null,askAt=0;
+function ask(b,m,y,f,bad){const a=$('ask'),n=b.getBoundingClientRect();askBy=b;askAt=n.top;$('askT').textContent=m;$('askY').textContent=y;$('askY').className='btn'+(bad?' del':'');a.hidden=false;
+ const w=a.offsetWidth,h=a.offsetHeight;a.style.left=Math.max(8,Math.min(innerWidth-w-8,n.left-6))+'px';a.style.top=(n.bottom+h+16>innerHeight?Math.max(8,n.top-h-10):n.bottom+10)+'px';
+ $('askY').onclick=()=>{unask();f()};$('askY').focus({preventScroll:true})}
+function unask(back){if($('ask').hidden)return;$('ask').hidden=true;if(back&&askBy?.isConnected)askBy.focus({preventScroll:true});askBy=null}
+$('askN').onclick=()=>unask(true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ask').hidden){e.preventDefault();unask(true)}});
+addEventListener('pointerdown',e=>{if(!$('ask').contains(e.target))unask()},true);
+addEventListener('scroll',()=>{if(askBy&&Math.abs(askBy.getBoundingClientRect().top-askAt)>24)unask()},{passive:true,capture:true});addEventListener('resize',()=>unask());
+
+const arm=(i,f)=>{const b=$(i),off=()=>{b._a=0;b.textContent='Delete'};b.onclick=()=>{if(b._a){off();f()}else{b._a=1;b.textContent='Press again to delete'}};b.onblur=off;b.closest('dialog').addEventListener('close',off)};
+
+/* ---- task rules ---- */
+const late=t=>t.closed?(t.due?diff(t.due,t.closed)>0:false):(t.due?diff(t.due,today())>0:false);
+const pushed=t=>okD(t.due0)&&okD(t.due)&&t.due>t.due0;
+// The first end date is kept, so moving it later still shows. Same-day corrections don't count.
+function dueFields(old,due){due=due||null;if(!old||!old.due0||old.made===today())return{due,due0:due};return{due,due0:old.due0}}
+function blank(x){const n=today();return{no:nextNo(),name:'',desc:'',stream:null,type:null,owner:null,crit:'2',logged:n,due:null,due0:null,closed:null,made:n,...x}}
+function toggle(id){const t=task(id);if(!t)return;const c=t.closed?null:today(),old=t.closed;
+ tryit(patch('tasks',id,{closed:c}).then(()=>toast(c?`Closed #${t.no}`+(t.due?(t.due<c?`, ${pl(diff(t.due,c),'day')} late`:', on time'):''):`Reopened #${t.no}`,'Undo',()=>tryit(patch('tasks',id,{closed:old||null})))))}
+
+/* ---- routing ---- */
+let page='tasks';
+function route(){const h=location.hash.slice(1);page=['tasks','notes','analytics','personal'].includes(h)?h:'tasks';const p=page==='personal';
+ $('vW').setAttribute('aria-pressed',!p);$('vP').setAttribute('aria-pressed',p);$('tabs').hidden=p;
+ document.querySelectorAll('#tabs button').forEach(b=>b.dataset.go===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('stats').hidden=page!=='tasks';$('anHead').hidden=page!=='analytics';
+ $('pTasks').hidden=page!=='tasks';$('pNotes').hidden=page!=='notes';$('pAn').hidden=page!=='analytics';$('pPers').hidden=!p;draw()}
+const go=h=>{location.hash=h};
+addEventListener('hashchange',()=>{unask();editing=null;route();scrollTo(0,0)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('vW').onclick=()=>go(LS.get('tab')||'tasks');$('vP').onclick=()=>go('personal');
+
+/* ---- drawing ---- */
+let editing=null,pend=0,stat='open',sort=null,cap=150;
+function draw(){if(!pend)pend=requestAnimationFrame(()=>{pend=0;paint()})}
+function fill(s,first,list,v,more){v=v??s.value;const h=(first===null?'':`<option value="">${esc(first)}</option>`)+list.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('')+(more?`<option value="+">+ Add new</option>`:'');if(s._h!==h&&!(document.activeElement===s&&s._h)){s.innerHTML=h;s._h=h}if(s.value!==v)s.value=v;if(s.selectedIndex<0)s.value=first===null?list[0]?.[0]:''}
+const pairs=k=>opt(k).map(o=>[o.id,o.name]);
+const tpairs=keep=>S().tasks.filter(t=>!t.closed||t.id===keep).sort((a,b)=>b.no-a.no).map(t=>[t.id,`#${t.no} ${t.name}`.slice(0,90)]);
+function banner(){const b=$('banner'),B=$('bB');let m='',a='';
+ if(sample){m='Sample data. Changes are not saved.';a='Back to my tasks'}
+ else if(trouble)m=trouble;else if(waiting==='slow')m='Your saved tasks are taking a while to load. Adding is off until they arrive.';
+ b.hidden=!m;$('bT').textContent=m;B.hidden=!a;B.textContent=a;B.onclick=()=>{sample=false;editing=null;draw()}}
+function paint(){banner();const w=canWrite();['addB','capB','bLists'].forEach(i=>$(i).disabled=!w);
+ for(const k in KN){fill($('f_'+k),ALLN[k],pairs(k));fill($('a_'+k),ALLN[k],pairs(k))}
+ if(page!=='personal')LS.set('tab',page);
+ if(page==='tasks')paintTasks();if(page==='notes')paintNotes();if(page==='analytics')paintAn()}
+const loading=()=>!sample&&!trouble&&!(ready.tasks&&ready.options&&ready.notes)&&!live.tasks.length;
+
+/* ---- tasks ---- */
+const soon=t=>!t.closed&&t.due&&t.due>=today()&&diff(today(),t.due)<=7;
+const TESTS={open:t=>!t.closed,overdue:t=>!t.closed&&late(t),soon,closed:t=>!!t.closed,all:()=>true};
+const SN={open:'Open',overdue:'Overdue',soon:'Due in 7 days',closed:'Closed',all:'All'};
+function paintTasks(){
+ const all=S().tasks;
+ $('stats').innerHTML=Object.keys(SN).map(k=>{const n=all.filter(TESTS[k]).length;return`<button data-s="${k}" aria-pressed="${k===stat}" class="${k==='overdue'&&n?'hot':''}"><b>${loading()?'–':n}</b>${SN[k]}</button>`}).join('');
+ if(editing)return;
+ const s=$('f_q').value.trim().toLowerCase(),f={stream:$('f_stream').value,type:$('f_type').value,owner:$('f_owner').value,crit:$('f_crit').value},any=s||Object.values(f).some(Boolean);
+ $('f_clear').hidden=!any;
+ let r=all.filter(TESTS[stat]).filter(t=>Object.entries(f).every(([k,v])=>!v||t[k]===v)&&(!s||`#${t.no} ${t.name} ${t.desc} ${oname(t.stream)} ${oname(t.owner)} ${oname(t.type)}`.toLowerCase().includes(s)));
+ const k=sort?.k,val=t=>k==='no'?+t.no:k==='notes'?nc[t.id]||0:KN[k]?oname(t[k]).toLowerCase():String(t[k]??'').toLowerCase(),nc={};
+ S().notes.forEach(n=>n.task&&(nc[n.task]=(nc[n.task]||0)+1));
+ r.sort((a,b)=>{if(!k)return stat==='closed'?(b.closed>a.closed?1:b.closed<a.closed?-1:b.no-a.no):(!!a.closed-!!b.closed)||(a.due||'9')<(b.due||'9')&&-1||(a.due||'9')>(b.due||'9')&&1||a.crit-b.crit||a.no-b.no;
+  const x=val(a),y=val(b);if(x===''||y==='')return(x==='')-(y==='');return(x<y?-1:x>y?1:a.no-b.no)*(sort.d||1)});
+ const w=$('tw');
+ if(!r.length){w.innerHTML=loading()?'<div class="empty"><p>Loading your tasks</p></div>':!all.length?`<div class="empty"><h2>No tasks yet</h2><p><button class="btn" data-add>Add task</button></p>${sample?'':'<button class="btn two" data-sample>See it with sample data</button>'}</div>`:`<div class="empty"><h2>${any?'No tasks match these filters':stat==='overdue'?'Nothing is overdue':stat==='soon'?'Nothing is due in the next 7 days':stat==='closed'?'Nothing closed yet':'Nothing open'}</h2></div>`;return}
+ const sc=stat==='closed'||stat==='all',H=[['no','No.'],['name','Task'],['stream','Workstream'],['type','Type'],['owner','Upstream owner'],['crit','Criticality'],['logged','Logged'],['due','End date'],...(sc?[['closed','Closed']]:[]),['notes','Notes']];
+ const c=(t,k,l,h)=>`<td data-l="${l}"><button class="cell ${h?'':'unset'}" data-e="${k}" aria-label="${l}: ${esc(k==='crit'?CR.find(x=>x[0]===t.crit)?.[1]:KN[k]?oname(t[k])||'not set':fmt(t[k])||'not set')}">${h||'Set'}</button>`;
+ w.innerHTML=`<table id="tt"><thead><tr><th><span hidden>Done</span></th>${H.map(([k,l])=>`<th ${sort?.k===k?`aria-sort="${sort.d<0?'descending':'ascending'}"`:''}><button data-sort="${k}">${l}</button></th>`).join('')}</tr></thead><tbody>${r.slice(0,cap).map(t=>{
+  const d=t.due&&!t.closed?diff(today(),t.due):null,cn=CR.find(x=>x[0]===t.crit)?.[1];
+  const sb=t.closed?(t.due?(late(t)?`<span class="sub l">${pl(diff(t.due,t.closed),'day')} late</span>`:'<span class="sub">On time</span>'):''):d===null?'':d<0?`<span class="sub l">${pl(-d,'day')} late</span>`:d===0?'<span class="sub l">Due today</span>':d<=7?`<span class="sub">In ${pl(d,'day')}</span>`:'';
+  return`<tr data-id="${esc(t.id)}"><td class="td-d"><button class="tick" data-tick aria-pressed="${!!t.closed}" aria-label="${t.closed?'Reopen':'Close'} ${esc(t.name)}"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.6"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></td><td class="td-no no">${+t.no||''}</td><td class="nm"><button data-open>${esc(t.name)}</button>${t.desc?`<p>${esc(t.desc)}</p>`:''}</td>${c(t,'stream','Workstream',look(t.stream))}</td>${c(t,'type','Type',esc(oname(t.type)))}</td>${c(t,'owner','Upstream owner',look(t.owner))}</td>${c(t,'crit','Criticality',cn&&`<span class="cr c${esc(t.crit)}"><i><b></b></i>${cn}</span>`)}</td>${c(t,'logged','Logged',fmt(t.logged))}</td>${c(t,'due','End date',fmt(t.due))}${sc?'':sb}</td>${sc?c(t,'closed','Closed',fmt(t.closed))+sb+'</td>':''}<td data-l="Notes"><button class="cell ${nc[t.id]?'':'unset'}" data-notes>${nc[t.id]?pl(nc[t.id],'note'):'Add'}</button></td></tr>`}).join('')}</tbody></table>${r.length>cap?`<p style="padding:14px 0"><button class="btn two" data-more>Show ${Math.min(150,r.length-cap)} more of ${r.length}</button></p>`:''}`}
+$('stats').onclick=e=>{const b=e.target.closest('[data-s]');if(b){stat=b.dataset.s;sort=null;$('sortm').value='';cap=150;editing=null;draw()}};
+$('tw').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if('add'in b.dataset)return openTask();if('sample'in b.dataset)return startSample();if('more'in b.dataset){cap+=150;return draw()}
+ if(b.dataset.sort){const k=b.dataset.sort;sort=sort?.k===k?(sort.d>0?{k,d:-1}:null):{k,d:1};$('sortm').value=sort?k:'';if($('sortm').selectedIndex<0)$('sortm').value='';return draw()}
+ const id=b.closest('tr')?.dataset.id;if(!id)return;
+ if('tick'in b.dataset){const t=task(id);ask(b,t.closed?`Reopen #${t.no}?`:`Close #${t.no}?`,t.closed?'Reopen':'Close task',()=>toggle(id))}else if('open'in b.dataset)openTask(id);
+ else if('notes'in b.dataset){const n=S().notes.filter(n=>n.task===id);n.length?openTask(id):openNote(null,{task:id})}
+ else if(b.dataset.e)edit(b,id,b.dataset.e)};
+function edit(b,id,k){const t=task(id);if(!t||!canWrite())return;const isD=['logged','due','closed'].includes(k),el=document.createElement(isD?'input':'select');
+ el.className='in ed';el.setAttribute('aria-label',b.getAttribute('aria-label').split(':')[0]);
+ if(isD){el.type='date';el.value=t[k]||'';if(k==='closed')el.max=today()}else fill(el,k==='crit'?null:'Not set',k==='crit'?CR:pairs(k),t[k]||'',k!=='crit');
+ const me=editing={};let keys=false,done=false;
+ const end=save=>{if(done)return;done=true;if(editing===me)editing=null;let v=el.value||null;
+  if(save&&v==='+'){newOpt(k).then(o=>{if(o)tryit(patch('tasks',id,{[k]:o}))});draw();return}
+  if(save&&k==='logged'&&!v)save=false;
+  if(save&&v!==(t[k]||null))tryit(patch('tasks',id,k==='due'?dueFields(task(id),v):{[k]:v}));
+  draw()};
+ el.onkeydown=e=>{keys=true;if(e.key==='Escape'){e.preventDefault();end(false)}else if(e.key==='Enter'){e.preventDefault();end(true)}};
+ el.onpointerdown=()=>{keys=false};
+ el.onchange=()=>{if(!isD||!keys)end(true)};el.onblur=()=>end(true);
+ b.replaceWith(el);el.focus();try{el.showPicker()}catch{}}
+function preset(){const o={};for(const k of['stream','type','owner','crit'])if($('f_'+k).value)o[k]=$('f_'+k).value;return o}
+$('addB').onclick=()=>openTask();
+['f_q','f_stream','f_type','f_owner','f_crit'].forEach(i=>$(i).addEventListener('input',()=>{cap=150;draw()}));
+$('f_clear').onclick=()=>{['f_q','f_stream','f_type','f_owner','f_crit'].forEach(i=>$(i).value='');draw()};
+$('sortm').onchange=e=>{sort=e.target.value?{k:e.target.value,d:1}:null;draw()};
+$('bCsv').onclick=async()=>{const Q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['Serial no','Workstream','Task name','Description','Type','Upstream owner','Criticality','Logged','End date','First end date','Closed','Notes'],...[...S().tasks].sort((a,b)=>a.no-b.no).map(t=>[t.no,oname(t.stream),t.name,t.desc,oname(t.type),oname(t.owner),CR.find(c=>c[0]===t.crit)?.[1],t.logged,t.due,t.due0,t.closed,S().notes.filter(n=>n.task===t.id).map(n=>[n.title,n.body].filter(Boolean).join(': ')).join(' | ')])];
+ try{await downloads.save({filename:'tasks-'+today()+'.csv',data:'\ufeff'+rows.map(r=>r.map(Q).join(',')).join('\r\n')})}catch{toast('The download did not start.')}};
+
+/* ---- task dialog ---- */
+let tk=null;
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function openTask(id,init,vals){if(!canWrite())return;tk={id:id||null};const t=id?task(id):blank({...preset(),...init});if(!t)return;
+ $('dTh').textContent=id?'Task #'+t.no:'New task';const v=vals||t;
+ $('t_name').value=v.name||'';$('t_desc').value=v.desc||'';for(const k in KN)fill($('t_'+k),'Not set',pairs(k),v[k]||'',true);fill($('t_crit'),null,CR,v.crit||'2');
+ for(const k of['logged','due','closed'])$('t_'+k).value=v[k]||'';$('t_closed').max=today();
+ $('t_del').hidden=!id;$('t_more').hidden=!!id;$('t_ok').textContent=id?'Save task':'Add task';$('dT').querySelector('.tn').hidden=!id;$('t_err').textContent='';const h=id&&pushed(t);$('t_hist').hidden=!h;$('t_hist').textContent=h?`First end date was ${fmt(t.due0)}, moved ${pl(diff(t.due0,t.due),'day')} later.`:'';
+ $('t_notes').innerHTML=S().notes.filter(n=>id&&n.task===id).map(n=>`<button type="button" class="${COL.includes(n.color)?n.color:'yellow'}" data-n="${esc(n.id)}">${esc(n.title||n.body||'Image')}</button>`).join('');
+ if(!$('dT').open)$('dT').showModal();if(!id&&!vals)$('t_name').focus()}
+const tVals=()=>({name:$('t_name').value.trim(),desc:$('t_desc').value.trim(),stream:$('t_stream').value||null,type:$('t_type').value||null,owner:$('t_owner').value||null,crit:$('t_crit').value,logged:$('t_logged').value,due:$('t_due').value||null,closed:$('t_closed').value||null});
+async function saveTask(){const v=tVals(),E=$('t_err');E.textContent='';
+ if(!v.name)return E.textContent='Give the task a name.',null;if(!v.logged)return E.textContent='Add the date it was logged.',null;
+ if(v.closed&&v.closed<v.logged)return E.textContent='The closed date is before the logged date.',null;
+ if(v.due&&v.due<v.logged)return E.textContent='The end date is before the logged date.',null;
+ const b=$('t_ok');b.disabled=true;
+ try{if(tk.id){const o=task(tk.id);await patch('tasks',tk.id,{...v,...dueFields(o,v.due)})}else{const id=rid(),t=blank(v);await put('tasks',id,{...t,due0:t.due});tk.id=id;toast(`Added #${t.no}`);if(!TESTS[stat](t))stat='open'}$('dT').close();return tk.id}catch(x){E.textContent=errT(x);return null}finally{b.disabled=false}}
+$('fT').onsubmit=e=>{e.preventDefault();saveTask()};
+$('t_more').onclick=async()=>{const v=tVals();if(await saveTask()){openTask(null,{stream:v.stream,type:v.type,owner:v.owner});$('t_name').focus()}};
+$('t_note').onclick=async()=>{const id=await saveTask();if(id)openNote(null,{task:id})};
+$('t_notes').onclick=async e=>{const b=e.target.closest('[data-n]');if(b&&await saveTask())openNote(b.dataset.n)};
+arm('t_del',()=>{const t=task(tk.id);if(!t)return;$('dT').close();tryit(del('tasks',t.id).then(()=>toast(`Deleted #${t.no}`,'Undo',()=>tryit(put('tasks',t.id,{...body(t),no:S().tasks.some(x=>x.no===t.no)?nextNo():t.no})))))});
+for(const k in KN)$('t_'+k).onchange=e=>{if(e.target.value==='+'){e.target.value='';newOpt(k).then(o=>{fill($('t_'+k),'Not set',pairs(k).some(p=>p[0]===o)||!o?pairs(k):[...pairs(k),[o,newName]],o||'',true)})}};
+
+/* ---- lists ---- */
+let newName='',oRes=null,oKind='',oCol='';
+function newOpt(k){oKind=k;$('dOh').textContent='New '+KN[k].toLowerCase();$('o_name').value='';$('o_err').textContent='';oCol=freeCol(k);$('o_colw').hidden=k==='type';$('o_col').innerHTML=pal(oCol);$('dO').showModal();return new Promise(r=>oRes=r)}
+$('o_col').onclick=e=>{const c=e.target.dataset.k;if(c){oCol=c;$('o_col').innerHTML=pal(c)}};
+async function addOpt(k,name){const x=opt(k).find(o=>o.name.toLowerCase()===name.toLowerCase());if(x)return x.id;const id=rid();await put('options',id,{kind:k,name,...(k==='type'?{}:{color:oCol}),order:opt(k).reduce((m,o)=>Math.max(m,o.order??0),0)+1});return id}
+$('fO').onsubmit=async e=>{e.preventDefault();const n=$('o_name').value.trim();if(!n)return;newName=n;try{const id=await addOpt(oKind,n),r=oRes;oRes=null;$('dO').close();r?.(id)}catch(x){$('o_err').textContent=errT(x)}};
+$('dO').onclose=()=>{oRes?.(null);oRes=null};
+function paintLists(){$('lists').innerHTML=Object.keys(KN).map(k=>`<div style="margin-top:14px"><h3>${KN[k]}</h3>${opt(k).map(o=>{const n=S().tasks.filter(t=>t[k]===o.id).length;return`<div class="op">${k==='type'?'':`<button type="button" class="pc k-${colOf(o)}" data-pc="${esc(o.id)}" aria-label="Colour for ${esc(o.name)}"></button>`}<input class="in" id="o_${esc(o.id)}" data-o="${esc(o.id)}" value="${esc(o.name)}" aria-label="Rename ${esc(o.name)}" maxlength="80">${n?`<span>${pl(n,'task')}</span>`:`<button type="button" class="lnk" style="width:64px" data-r="${esc(o.id)}">Remove</button>`}</div>`}).join('')}<button type="button" class="lnk" style="margin-top:8px" data-a="${k}">Add ${KN[k].toLowerCase()}</button></div>`).join('')}
+$('bLists').onclick=()=>{paintLists();$('dL').showModal()};$('fL').onsubmit=e=>{e.preventDefault();document.activeElement?.blur()};
+$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pc){const row=b.closest('.op'),n=row.nextElementSibling;if(n?.matches('.pal'))return n.remove();document.querySelectorAll('#lists .pal').forEach(x=>x.remove());const o=S().options.find(o=>o.id===b.dataset.pc),d=document.createElement('div');d.className='pal';d.dataset.for=o.id;d.innerHTML=pal(colOf(o));row.after(d);return}
+ if(b.dataset.k){const w=b.closest('.pal'),id=w.dataset.for,c=b.dataset.k;tryit(patch('options',id,{color:c}).then(()=>{document.querySelector(`[data-pc="${CSS.escape(id)}"]`).className='pc k-'+c;w.remove()}));return}
+ if(b.dataset.a)newOpt(b.dataset.a).then(()=>setTimeout(paintLists,60));
+ if(b.dataset.r){b.disabled=true;tryit(del('options',b.dataset.r).then(()=>b.parentNode.remove()))}};
+$('lists').onchange=e=>{const i=e.target.dataset.o,v=e.target.value.trim();if(!i)return;if(!v){e.target.value=oname(i);return}tryit(patch('options',i,{name:v}))};
+
+/* ---- backup: one JSON file that either home of this page can read ---- */
+$('bBak').onclick=()=>{$('bakT').textContent=window.MT_LOCAL?'Tasks and notes are saved in this browser only. Download a backup now and then, and use it to move to another device.':'A file with every task, note, image and list.';$('bakE').textContent='';$('bakD').disabled=!downloads;$('dB').showModal()};
+$('fB').onsubmit=e=>e.preventDefault();
+const toData=b=>new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)});
+$('bakD').onclick=async()=>{const E=$('bakE');E.textContent='Preparing';const images={};let lost=0;
+ for(const n of live.notes)for(const i of n.imgs||[])if(!DU.test(i)){try{const q=await fetch(src(i));if(!q.ok)throw 0;images[i]=await toData(await q.blob())}catch{lost++}}
+ try{await downloads.save({filename:'mihirtracks-'+today()+'.json',data:JSON.stringify({app:'mihirtracks',v:1,tasks:live.tasks,notes:live.notes,options:live.options,images})});E.textContent=lost?`Saved, but ${pl(lost,'image')} could not be included`:'Backup saved'}catch{E.textContent='The download did not start'}};
+$('bakR').onclick=()=>$('bakF').click();
+$('bakF').onchange=async e=>{const f=e.target.files[0],E=$('bakE');e.target.value='';if(!f)return;
+ if(sample||!canWrite()){E.textContent='Leave the sample first, then restore';return}
+ let d;try{d=JSON.parse(await f.text());if(d.app!=='mihirtracks'||!['tasks','notes','options'].every(k=>Array.isArray(d[k])))throw 0}catch{E.textContent='That is not a MihirTracks backup';return}
+ E.textContent='Restoring';const ok=a=>a.filter(x=>x&&/^[\w-]{1,80}$/.test(x.id));
+ try{const used=new Map(live.tasks.map(t=>[+t.no,t.id]));let nx=Math.max(nextNo(),...ok(d.tasks).map(t=>(+t.no||0)+1));
+  for(const o of ok(d.options))if(KN[o.kind])await put('options',o.id,body(o));
+  for(const t of ok(d.tasks)){const h=used.get(+t.no),mine=task(t.id),no=mine?mine.no:!+t.no||(h&&h!==t.id)?nx++:+t.no;used.set(no,t.id);await put('tasks',t.id,{...body(t),no})}
+  for(const n of ok(d.notes)){const imgs=[];for(const i of n.imgs||[]){const u=d.images?.[i]||i;if(!DU.test(u)){imgs.push(i);continue}
+    const[m,b]=u.split(',');imgs.push((await assets.upload(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:m.slice(5,m.indexOf(';'))}))).id)}await put('notes',n.id,{...body(n),imgs})}
+  E.textContent=`Restored ${pl(ok(d.tasks).length,'task')} and ${pl(ok(d.notes).length,'note')}`}catch(x){E.textContent='Stopped part way. Nothing was removed. Try again'}};
+
+/* ---- notes ---- */
+const DU=/^data:image\/(png|jpeg|gif|webp);base64,[\w+/=]+$/,src=i=>/^blob:/.test(i)||DU.test(i)?i:'/_blob/'+encodeURIComponent(i);
+const linky=s=>esc(s).replace(/https:\/\/(?:(?!&#(?:34|39|60|62);)[^\s])+/g,m=>{const t=m.match(/[.,;:!?)\]]+$/)?.[0]||'';const u=t&&!/&#\d+;$/.test(m)?m.slice(0,-t.length):m;return`<a href="${u}" target="_blank" rel="noopener">${u}</a>${m.slice(u.length)}`});
+const stamp=n=>{const d=new Date(n.edited||n.at||Date.now());return fmt(iso(d))+', '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+let capImgs=[],nImgs=[],nt=null,imgTo='cap';
+const thumbs=(el,a)=>{el.innerHTML=a.map((i,n)=>`<span><img src="${esc(src(i))}" alt="Attached image"><button type="button" data-i="${n}" aria-label="Remove image">×</button></span>`).join('')};
+function paintNotes(){fill($('capK'),'Not linked to a task',tpairs());const s=$('n_q').value.trim().toLowerCase(),f=$('n_f').value;
+ const r=S().notes.filter(n=>(f==='l'?task(n.task):f==='s'?!task(n.task):true)&&(!s||`${n.title||''} ${n.body||''} ${task(n.task)?.name||''}`.toLowerCase().includes(s))).sort((a,b)=>!!b.pin-!!a.pin||(b.at||0)-(a.at||0));
+ $('capI').hidden=$('n_img').hidden=!(assets||sample);
+ $('wall').innerHTML=r.map(n=>{const t=task(n.task);return`<article class="note ${COL.includes(n.color)?n.color:'yellow'}" data-id="${esc(n.id)}">${n.title?`<h3>${esc(n.title)}</h3>`:''}${n.body?`<div class="tx">${linky(n.body)}</div>`:''}${(n.imgs||[]).map(i=>`<img src="${esc(src(i))}" alt="Image in note" loading="lazy">`).join('')}${t?`<button class="tk" data-t="${esc(t.id)}">#${t.no} ${esc(t.name)}</button>`:''}<footer><span>${n.pin?'Pinned, ':''}${esc(stamp(n))}</span><button data-p>${n.pin?'Unpin':'Pin'}</button>${n.body?'<button data-c>Copy</button>':''}<button data-ed>Edit</button><button data-rm>Delete</button></footer></article>`}).join('')||(loading()?'<p class="sub2">Loading your notes</p>':`<p class="sub2">${S().notes.length?'No notes match':'No notes yet'}</p>`);
+ document.querySelectorAll('#wall .tx').forEach(x=>x.classList.toggle('cut',x.scrollHeight>x.clientHeight+4))}
+$('wall').onclick=e=>{const b=e.target.closest('button'),id=e.target.closest('.note')?.dataset.id,n=S().notes.find(n=>n.id===id);if(!n)return;
+ if(!b){if(!e.target.closest('a')&&!String(getSelection()))openNote(id);return}
+ if(b.dataset.t)openTask(b.dataset.t);else if('p'in b.dataset)tryit(patch('notes',id,{pin:!n.pin}));else if('ed'in b.dataset)openNote(id);else if('rm'in b.dataset)ask(b,'Delete this note?','Delete',()=>rmNote(n),true);
+ else if('c'in b.dataset)navigator.clipboard.writeText(n.body).then(()=>toast('Copied'),()=>toast('Copying is blocked here. Open the note and copy from there.'))};
+$('n_q').oninput=$('n_f').oninput=draw;
+$('cap').value=LS.get('cap')||'';$('cap').oninput=e=>LS.set('cap',e.target.value);
+$('cap').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('capture').requestSubmit()}};
+$('capture').onsubmit=async e=>{e.preventDefault();const b=$('cap').value.trim();if(!b&&!capImgs.length||!canWrite())return;$('capB').disabled=true;
+ try{await put('notes',rid(),{title:'',body:b,task:$('capK').value||null,color:COL[S().notes.length%4],imgs:capImgs,pin:false,at:Date.now(),edited:null});$('cap').value='';LS.set('cap','');capImgs=[];thumbs($('capT'),[]);$('capK').value=''}catch(x){toast(errT(x))}draw()};
+async function upload(files,to){for(const f of files){if(!/^image\/(png|jpeg|gif|webp)$/.test(f.type)){toast('Only PNG, JPG, GIF and WebP images can be added.');continue}
+ if(!sample&&!assets){toast('Images can\'t be saved here, only text.');return}
+ toast('Adding image');try{const i=sample?URL.createObjectURL(f):(await assets.upload(f)).id;if(to==='cap'){capImgs.push(i);thumbs($('capT'),capImgs)}else{nImgs.push(i);thumbs($('n_T'),nImgs)}toast('Image added. Save the note to keep it.')}catch(x){toast(x?.code==='too_large'?'That image is over 32 MB.':'The image was not added. Try again.')}}}
+const pasted=to=>e=>{const f=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(f.length&&!e.clipboardData.getData('text/plain')){e.preventDefault();upload(f,to)}};
+$('cap').addEventListener('paste',pasted('cap'));$('n_body').addEventListener('paste',pasted('n'));
+$('capI').onclick=()=>{imgTo='cap';$('file').click()};$('n_img').onclick=()=>{imgTo='n';$('file').click()};
+$('file').onchange=e=>{upload([...e.target.files],imgTo);e.target.value=''};
+$('capT').onclick=e=>{const i=e.target.dataset.i;if(i){capImgs.splice(i,1);thumbs($('capT'),capImgs)}};
+$('n_T').onclick=e=>{const i=e.target.dataset.i;if(i){nImgs.splice(i,1);thumbs($('n_T'),nImgs)}};
+const swatch=()=>$('n_sw').innerHTML=COL.map(c=>`<button type="button" class="${c}" data-c="${c}" aria-label="${c}" aria-pressed="${c===nt.color}"></button>`).join('');
+$('n_sw').onclick=e=>{const c=e.target.dataset.c;if(c){nt.color=c;swatch()}};
+function openNote(id,init,vals){if(!canWrite())return;const n=id?S().notes.find(n=>n.id===id):{title:'',body:'',color:COL[S().notes.length%4],...init};if(!n)return;const v=vals||n;
+ nt={id:id||null,color:v.color||'yellow'};nImgs=[...(v.imgs||[])];$('dNh').textContent=id?'Edit note':'New note';$('n_title').value=v.title||'';$('n_body').value=v.body||'';fill($('n_task'),'Not linked to a task',tpairs(v.task),v.task||'');$('n_err').textContent='';$('n_del').hidden=!id;thumbs($('n_T'),nImgs);swatch();$('n_img').hidden=!(assets||sample);
+ if(!$('dN').open)$('dN').showModal();$('n_body').focus()}
+const nVals=()=>({title:$('n_title').value.trim(),body:$('n_body').value.trim(),task:$('n_task').value||null,color:nt.color,imgs:nImgs});
+$('fN').onsubmit=async e=>{e.preventDefault();const v=nVals();if(!v.title&&!v.body&&!v.imgs.length){$('n_err').textContent='Write something first.';return}
+ try{nt.id?await patch('notes',nt.id,{...v,edited:Date.now()}):await put('notes',rid(),{...v,pin:false,at:Date.now(),edited:null});$('dN').close()}catch(x){$('n_err').textContent=errT(x)}};
+const rmNote=n=>tryit(del('notes',n.id).then(()=>toast('Note deleted','Undo',()=>tryit(put('notes',n.id,body(n))))));
+arm('n_del',()=>{const n=S().notes.find(n=>n.id===nt.id);$('dN').close();if(n)rmNote(n)});
+
+/* ---- analytics ---- */
+const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const pc=(a,b)=>b?Math.round(a/b*100):null;
+function span(p){const n=+p.slice(1),t=today(),B=[];
+ if(p==='d7'){const s=add(t,-6);for(let i=0;i<7;i++){const a=add(s,i);B.push({a,b:a,l:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][D(a).getDay()]+' '+ +a.slice(8),f:fmt(a)})}return{B,a:s,b:t,pa:add(s,-7),pb:add(t,-7),say:'in the last 7 days',was:'in the 7 days before'}}
+ if(p[0]==='w'){const s=add(t,-((D(t).getDay()+6)%7)-7*(n-1));for(let i=0;i<n;i++){const a=add(s,i*7);B.push({a,b:add(a,6),l:+a.slice(8)+' '+MO[a.slice(5,7)-1],f:'Week of '+fmt(a)})}return{B,a:s,b:t,pa:add(s,-7*n),pb:add(t,-7*n),say:`in the last ${n} weeks`,was:`in the ${n} weeks before`}}
+ const d=D(t),mk=i=>new Date(d.getFullYear(),d.getMonth()+i,1);for(let i=1-n;i<=0;i++){const m=mk(i);B.push({a:iso(m),b:iso(new Date(m.getFullYear(),m.getMonth()+1,0)),l:MO[m.getMonth()],f:MO[m.getMonth()]+' '+m.getFullYear()})}
+ const e=mk(-n);e.setDate(Math.min(d.getDate(),new Date(e.getFullYear(),e.getMonth()+1,0).getDate()));return{B,a:B[0].a,b:t,pa:iso(mk(1-2*n)),pb:iso(e),say:`in the last ${n} months`,was:`in the ${n} months before`}}
+const inn=(s,a,b)=>s&&s>=a&&s<=b;
+function sums(ts,a,b){const cl=ts.filter(t=>inn(t.closed,a,b)),dd=cl.filter(t=>t.due),lt=dd.filter(late);return{n:cl.length,cl,dated:dd.length,ok:dd.length-lt.length,late:lt.length,rate:pc(dd.length-lt.length,dd.length),med:med(cl.map(t=>Math.max(0,diff(t.logged,t.closed)))),lateBy:med(lt.map(t=>diff(t.due,t.closed)))}}
+let cut='owner';
+function nice(m){if(m<=4)return{m:Math.max(m,2),s:m<=2?1:2};const s=[2,5,10,20,25,50,100,200,500].find(x=>m/x<=4)||1000;return{m:Math.ceil(m/s)*s,s}}
+const charts={};
+// A line chart: series are {l:label, c:colour token, v:[number|null per bucket]}. Gaps stay gaps.
+function trend(id,title,say,B,ser,u=''){charts[id]={B,ser,u,at:null};const none=ser.every(x=>x.v.every(v=>v===null));
+ return`<section><h2>${title}</h2><p class="sub2">${say}</p>${ser.length>1?`<div class="leg">${ser.map(x=>`<span><i style="background:var(--${x.c})"></i>${esc(x.l)}</span>`).join('')}</div>`:''}${none?'<p class="sub2" style="padding:24px 0">Not enough closed tasks yet</p>':`<div class="ch" id="${id}" tabindex="0" role="img" aria-label="${esc(title+' '+ser.map(x=>x.l+': '+x.v.map((v,i)=>B[i].l+' '+(v===null?'no data':v+u)).join(', ')).join('. '))}"></div>`}</section>`}
+function drawCh(el){const c=charts[el.id];if(!c)return;const{B,ser,u}=c,W=el.clientWidth,H=el.clientHeight,L=u==='%'?40:30,R=36,T=12,Bt=26,n=B.length;if(!W)return;
+ const top=Math.max(...ser.flatMap(x=>x.v.map(v=>v??0))),y=u==='%'?{m:100,s:25}:nice(top),X=i=>L+(n>1?i/(n-1):.5)*(W-L-R),Y=v=>H-Bt-v/y.m*(H-T-Bt);c.X=X;let g='';
+ for(let v=0;v<=y.m;v+=y.s)g+=`<line class="gr" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}${u==='%'?'%':''}</text>`;
+ const ev=Math.ceil(n/Math.max(2,Math.floor((W-L-R)/64)));for(let i=n-1;i>=0;i-=ev)g+=`<text x="${X(i)}" y="${H-5}" text-anchor="middle">${esc(B[i].l)}</text>`;
+ g+=`<line class="cx" y1="${T}" y2="${H-Bt}"/>`;
+ for(const x of[...ser].reverse()){let d='',pen=0;x.v.forEach((v,i)=>{if(v===null)pen=0;else{d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=1}});
+  g+=`<path d="${d}" fill="none" stroke="var(--${x.c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+x.v.map((v,i)=>v===null||(n>8&&i<n-1&&(x.v[i-1]??null)!==null)?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="var(--${x.c})" stroke="var(--dot,var(--bg))" stroke-width="2"/>`).join('')}
+ const used=[];for(const x of ser){const v=x.v[n-1];if(v===null)continue;const yy=Y(v);if(used.some(z=>Math.abs(z-yy)<15))continue;used.push(yy);g+=`<text class="ev" x="${X(n-1)+9}" y="${yy+4}">${v}${u==='%'?'%':''}</text>`}
+ el.innerHTML=`<svg aria-hidden="true">${g}</svg>`}
+const chRO=new ResizeObserver(es=>es.forEach(e=>drawCh(e.target)));
+function point(el,i){const c=charts[el.id],t=$('tip'),l=el.querySelector('.cx');if(!c||!l)return;if(i===null){t.hidden=true;l.style.visibility='';c.at=null;return}
+ i=Math.max(0,Math.min(c.B.length-1,i));c.at=i;const x=c.X(i),b=el.getBoundingClientRect();l.setAttribute('x1',x);l.setAttribute('x2',x);l.style.visibility='visible';
+ t.textContent=c.B[i].f+(c.B[i].b>today()?', so far':'')+'\n'+c.ser.map(s=>s.l+': '+(s.v[i]===null?'no data':s.v[i]+c.u)).join('\n');t.hidden=false;
+ const tx=b.left+x+12;t.style.left=Math.max(8,tx+t.offsetWidth+8>innerWidth?b.left+x-t.offsetWidth-12:tx)+'px';t.style.top=Math.max(8,b.top+6)+'px'}
+const near=(el,px)=>{const c=charts[el.id];let m=0,d=1e9;c.B.forEach((_,i)=>{const q=Math.abs(c.X(i)-px);if(q<d){d=q;m=i}});return m};
+for(const ev of['pointermove','pointerdown'])$('pAn').addEventListener(ev,e=>{const el=e.target.closest('.ch');document.querySelectorAll('.ch').forEach(x=>x!==el&&charts[x.id]?.at!=null&&point(x,null));if(el&&charts[el.id]?.X)point(el,near(el,e.clientX-el.getBoundingClientRect().left));else $('tip').hidden=true});
+$('pAn').addEventListener('pointerleave',()=>document.querySelectorAll('.ch').forEach(x=>point(x,null)));
+$('pAn').addEventListener('focusout',e=>e.target.matches('.ch')&&point(e.target,null));
+$('pAn').addEventListener('keydown',e=>{const el=e.target;if(!el.matches('.ch')||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const c=charts[el.id];point(el,c.at===null?c.B.length-1:c.at+(e.key==='ArrowLeft'?-1:1))});
+function paintAn(){
+ const el=$('pAn'),f={owner:$('a_owner').value,type:$('a_type').value,stream:$('a_stream').value},T=S().tasks.filter(t=>Object.entries(f).every(([k,v])=>!v||t[k]===v)),p=span($('a_p').value),N=today();
+ if(loading()){$('anT').textContent='Loading your tasks';el.innerHTML='';return}
+ if(!S().tasks.length){$('anT').textContent='';el.innerHTML=`<div class="empty"><h2>No tasks yet</h2><p>Charts appear once tasks are logged</p><button class="btn two" data-sample>See it with sample data</button></div>`;return}
+ const c=sums(T,p.a,p.b),b=sums(T,p.pa,p.pb),open=T.filter(t=>!t.closed),od=open.filter(late),lg=T.filter(t=>inn(t.logged,p.a,p.b)).length;
+ $('anT').textContent='';
+ const dl=(x,y,u='')=>y===null?'':`${y}${u} ${p.was}`;
+ const fl=c.cl.filter(t=>t.due0),k0=fl.filter(t=>t.closed<=t.due0).length;
+ const KP=[[open.length,'Open now',od.length?`<span class="l">${od.length} overdue</span>`:'none overdue'],[c.n,'Closed',dl(c.n,b.n)],[c.rate===null?'–':c.rate+'%','Closed on time',c.rate===null?'no end dates set':[`${c.ok} of ${c.dated}`,dl(c.rate,b.rate,'%')].filter(Boolean).join(', ')],[c.lateBy??'–','Median days late',c.late?pl(c.late,'late task'):'none late'],[c.med??'–','Median days to close',dl(c.med,b.med)]];
+ const sc=t=>{const d=t.due?diff(N,t.due):null;return(4-t.crit)*10+(d===null?0:d<0?30+Math.min(-d,20):d<=7?18-d:0)+Math.min(Math.max(0,diff(t.logged,N)),60)/10};
+ const fo=[...open].sort((a,b)=>sc(b)-sc(a)).slice(0,5).map(t=>{const d=t.due?diff(N,t.due):null,w=d===null?'no end date':d<0?pl(-d,'day')+' late':d===0?'due today':d===1?'due tomorrow':'due in '+d+' days';return`<li><button data-t="${esc(t.id)}"><b>${esc(t.name)}</b><small class="${d!==null&&d<=0?'l':''}">${w}</small><small class="dn">${CR.some(x=>x[0]===t.crit)?`<span class="cr c${t.crit}"><i><b></b></i>${CR.find(x=>x[0]===t.crit)[1]}</span>`:''}${look(t.owner)}</small></button></li>`}).join('');
+ const I=[];
+ I.push(lg===c.n?`${lg} logged, ${c.n} closed. Backlog unchanged.`:`${lg} logged, ${c.n} closed. Backlog ${lg>c.n?'up':'down'} ${Math.abs(lg-c.n)}.`);
+ if(fl.length){const mv=fl.filter(pushed).length;if(mv)I.push(`${pl(mv,'closed task')} had the end date moved later. On time against the first date: ${pc(k0,fl.length)}%.`)}
+ const gr=opt('owner').map(o=>({o,s:sums(T.filter(t=>t.owner===o.id),p.a,p.b)})).filter(x=>x.s.dated>=3).sort((a,b)=>a.s.rate-b.s.rate);
+ if(!f.owner&&gr.length>1&&gr[0].s.rate<gr.at(-1).s.rate)I.push(`Lowest on-time rate: ${esc(gr[0].o.name)}, ${gr[0].s.rate}%. Highest: ${esc(gr.at(-1).o.name)}, ${gr.at(-1).s.rate}%.`);
+ const rb=opt('type').filter(o=>/^(rubbish|goodwill)$/i.test(o.name));if(!f.type&&rb.length&&c.n){const n=c.cl.filter(t=>rb.some(o=>o.id===t.type)).length;if(n)I.push(`${rb.map((o,i)=>i?o.name.toLowerCase():o.name).map(esc).join(' and ')} ${rb.length>1?'were':'was'} ${n} of ${c.n} closed (${pc(n,c.n)}%).`)}
+ const nd=open.filter(t=>!t.due).length;if(nd)I.push(`${pl(nd,'open task')} ${nd===1?'has':'have'} no end date.`);
+ const old=[...open].sort((a,b)=>a.logged<b.logged?-1:1)[0];if(old&&diff(old.logged,N)>30)I.push(`Oldest open: #${old.no} ${esc(old.name)}, ${diff(old.logged,N)} days.`);
+ const v=fn=>p.B.map(x=>T.filter(t=>fn(t,x)).length),vL=v((t,x)=>inn(t.logged,x.a,x.b)),vC=v((t,x)=>inn(t.closed,x.a,x.b)),vO=v((t,x)=>inn(t.closed,x.a,x.b)&&t.due&&!late(t)),vT=v((t,x)=>inn(t.closed,x.a,x.b)&&late(t));
+ // Standing at the end of each bucket: what was still open then. Rates look back 4 weeks so one quiet day doesn't swing them.
+ const E=p.B.map(x=>x.b>N?N:x.b),was=(t,e)=>t.logged<=e&&(!t.closed||t.closed>e),vP=E.map(e=>T.filter(t=>was(t,e)).length),vV=E.map(e=>T.filter(t=>was(t,e)&&t.due&&t.due<e).length),back=E.map(e=>sums(T,add(e,-27),e)),vR=back.map(x=>x.rate),vD=back.map(x=>x.med),vA=E.map(e=>med(T.filter(t=>was(t,e)).map(t=>diff(t.logged,e))));
+ const per=$('a_p').value==='d7'?'day':$('a_p').value[0]==='w'?'week':'month';
+ const ks=cut==='crit'?CR:[...pairs(cut),['','Not set']];
+ const rows=ks.map(([id,l])=>{const t=T.filter(t=>(t[cut]||'')===id),s=sums(t,p.a,p.b),o=t.filter(t=>!t.closed);return{id,l,s,o:o.length,od:o.filter(late).length}}).filter(r=>r.o||r.s.n).sort((a,b)=>cut==='crit'?0:b.s.n-a.s.n||b.o-a.o);
+ // Colours follow the entry's place in its list, so a filter never repaints a line.
+ const SC=['good','s2','s3','s4'],kc=(id,i)=>!id?'none':cut==='crit'?['k-red','k-amber','k-green'][id-1]:cut==='type'?SC[i]:i<6?'k-'+colOf(S().options.find(o=>o.id===id)):undefined,lines=ks.map(([id,l],i)=>({l,c:kc(id,i),k:T.filter(t=>(t[cut]||'')===id)})),big=lines.map((x,i)=>({...x,v:p.B.map(b=>x.k.filter(t=>inn(t.closed,b.a,b.b)).length)})),shown=big.filter(x=>x.c&&x.k.length),rest=big.filter(x=>!x.c&&x.k.length);
+ if(rest.length)shown.push({l:rest.length===1?rest[0].l:'Everything else',c:'none',v:p.B.map((_,i)=>rest.reduce((s,x)=>s+x.v[i],0))});
+ const top=trend('c2','Open and overdue',`At the end of each ${per}`,p.B,[{l:'Open',c:'good',v:vP},{l:'Overdue',c:'late',v:vV}]);
+ const more=trend('c1','Logged and closed',`Per ${per}`,p.B,[{l:'Logged',c:'none',v:vL},{l:'Closed',c:'good',v:vC}])+trend('c3','On time and late',`Closed per ${per}, tasks with an end date`,p.B,[{l:'On time',c:'good',v:vO},{l:'Late',c:'late',v:vT}])+trend('c4','On-time rate','Rolling 4 weeks',p.B,[{l:'On time',c:'good',v:vR}],'%')+trend('c5','Days to close','Median, rolling 4 weeks',p.B,[{l:'Median',c:'good',v:vD}],' days')+trend('c6','Age of open tasks','Median days since logged',p.B,[{l:'Median',c:'good',v:vA}],' days');
+ chRO.disconnect();
+ el.innerHTML=`<div class="kp">${KP.map(k=>`<div><small>${k[1]}</small><b>${k[0]}</b><small>${k[2]}</small></div>`).join('')}</div>
+ <div class="lead"><div class="card">${top}</div><section class="card"><h2>Do next</h2><p class="sub2">By criticality and end date</p>${fo?`<ol class="fo">${fo}</ol>`:'<p class="sub2">Nothing open</p>'}</section></div>
+ <div class="trends">${more}<section><h2>Summary</h2><p class="sub2">${esc(p.say.replace('in the last','Last'))}</p><ul class="ins">${I.map(i=>`<li>${i}</li>`).join('')}</ul></section></div>
+ <div class="sec"><div class="hd"><h2>Breakdown</h2><select class="in" id="a_cut" aria-label="Split by">${[['owner','By upstream owner'],['type','By type'],['stream','By workstream'],['crit','By criticality']].map(([a,b])=>`<option value="${a}"${a===cut?' selected':''}>${b}</option>`).join('')}</select></div>
+ ${shown.length?trend('c7','','Closed per '+per,p.B,shown).replace('<h2></h2>',''):''}
+ <table class="bt"><thead><tr><th><span hidden>Name</span></th><th>Open</th><th>Overdue</th><th>Closed</th><th class="opt">Share of closed</th><th>On time</th><th>Days to close</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${cut==='crit'?`<span class="dot c${r.id}"></span>`:cut!=='type'&&r.id?`<span class="dot k-${colOf(S().options.find(o=>o.id===r.id))}"></span>`:''}${esc(r.l)}</td><td>${r.o}</td><td class="${r.od?'l':''}">${r.od}</td><td>${r.s.n}</td><td class="opt">${c.n?pc(r.s.n,c.n)+'%':'–'}</td><td>${r.s.rate===null?'–':r.s.rate+"%"}</td><td>${r.s.med??'–'}</td></tr>`).join('')||'<tr><td colspan="7">No tasks in this period</td></tr>'}</tbody></table></div>
+ <div class="sec"><details><summary>Chart data</summary><table class="bt"><thead><tr><th>${per==='day'?'Day':per==='week'?'Week of':'Month'}</th><th>Logged</th><th>Closed</th><th>On time</th><th>Late</th></tr></thead><tbody>${p.B.map((x,i)=>`<tr><td>${esc(x.l)}</td><td>${vL[i]}</td><td>${vC[i]}</td><td>${vO[i]}</td><td>${vT[i]}</td></tr>`).join('')}</tbody></table></details></div>`;document.querySelectorAll('.ch').forEach(x=>{drawCh(x);chRO.observe(x)})}
+$('pAn').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('sample'in b.dataset)startSample();if(b.dataset.t)openTask(b.dataset.t)};
+$('pAn').onchange=e=>{if(e.target.id==='a_cut'){cut=e.target.value;LS.set('cut',cut);paintAn();$('a_cut').focus()}};
+['a_p','a_owner','a_type','a_stream'].forEach(i=>$(i).onchange=()=>{LS.set('range',$('a_p').value);draw()});
+addEventListener('scroll',()=>document.querySelectorAll('.ch').forEach(x=>charts[x.id]?.at!=null&&point(x,null)),{passive:true});
+
+/* ---- sample ---- */
+function startSample(){let x=7;const R=()=>(x=(x*16807)%2147483647)/2147483647,pk=a=>a[Math.floor(R()*a.length)],N=today();
+ const O=live.options.length?live.options.map(o=>({...o})):[['type','Development'],['type','Tweak'],['type','Rubbish'],['type','Goodwill'],['owner','Asha'],['owner','Kabir'],['owner','Meera']].map(([kind,name],order)=>({id:rid(),kind,name,order}));
+ if(!O.some(o=>o.kind==='stream'))['Reporting','Onboarding','Operations'].forEach((name,order)=>O.push({id:rid(),kind:'stream',name,order}));
+ const g=k=>O.filter(o=>o.kind===k),W=['Weekly numbers summary','Fix totals in the sales sheet','Draft onboarding checklist','Update the pricing page copy','Clean up duplicate contacts','Prepare the review deck','Reconcile vendor invoices','Change the report date filter','Set up the new starter folder','Summarise customer feedback','Check the month-end export','Rework the approval form','Move old files to the archive','Compare two vendor quotes','Write the handover note','Refresh the targets tracker'];
+ fake.options=O;fake.tasks=[];
+ for(let i=0;i<96;i++){const ag=Math.round((1-i/96)*185),lg=add(N,-ag),len=2+Math.floor(R()*12),D0=R()<.9?add(lg,len):null;let due=D0,cl=add(lg,Math.max(0,Math.round(len*(.35+R()*1.05))));const op=cl>N||(ag<26&&R()<.35)||R()<.02;if(op&&ag<26&&due)due=add(N,Math.round(R()*13)-4);if(due&&due<lg)due=lg;const mv=due&&R()<.14;
+  fake.tasks.push({id:'s'+i,no:i+1,name:W[i%W.length],desc:i%5?'':'Asked for in the Monday catch-up.',stream:pk(g('stream')).id,type:g('type')[Math.min(g('type').length-1,Math.floor(R()*R()*g('type').length*1.5))].id,owner:pk(g('owner')).id,crit:pk(['1','2','2','3']),logged:lg,due,due0:mv?add(due,-3):due,closed:op?null:cl,made:lg})}
+ const op=fake.tasks.filter(t=>!t.closed),h=36e5,now=Date.now();
+ fake.notes=[['Totals to check','Column F double counts refunds.\nAsk for the March file before changing anything.',op[0]?.id],['','https://example.com/brand-guidelines',null],['Questions for Monday','Who signs off the new form?\nDo we still need the old export?\nCan the deadline move to Friday?',op[1]?.id],['','Meeting room code is on the door card',null]].map(([title,bd,t],i)=>({id:'n'+i,title,body:bd,task:t||null,color:COL[i],imgs:[],pin:i===0,at:now-i*19*h}));
+ sample=true;stat='open';editing=null;draw();scrollTo(0,0)}
+
+/* ---- start ---- */
+function start(d){d=d||{};fill($('f_crit'),'Any criticality',CR);$('a_p').value=LS.get('range')||'d7';if($('a_p').selectedIndex<0)$('a_p').value='d7';cut=LS.get('cut')||'owner';
+ if(d.cap)$('cap').value=d.cap;let back=d.dlg;
+ route();
+ const slow=setTimeout(()=>{waiting='slow';draw()},10000);
+ const settle=()=>{if(ready.tasks&&ready.options&&ready.notes){clearTimeout(slow);waiting=false;if(back){const b=back;back=null;b.k==='t'?(!b.id||task(b.id))&&openTask(b.id,null,b.v):(!b.id||live.notes.some(n=>n.id===b.id))&&openNote(b.id,null,b.v)}}draw()};
+ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('assets').then(a=>{assets=a;draw()});use('downloads').then(a=>{downloads=a;$('bCsv').hidden=!a});
+ use('db').then(x=>{db=x;if(!x){clearTimeout(slow);waiting=false;trouble='Your saved tasks can\'t be reached. Reload the page, and check you are signed in.';return draw()}
+  for(const c of['tasks','notes','options'])x.collection(c).onSnapshot(s=>{live[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ready[c]=true;settle()},()=>{clearTimeout(slow);trouble='The connection to your saved tasks was lost. Reload the page to carry on.';draw()})});
+ let day=today();setInterval(()=>{if(today()!==day){day=today();draw()}},60000)}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({cap:$('cap').value,dlg:sample?null:$('dT').open?{k:'t',id:tk.id,v:tVals()}:$('dN').open?{k:'n',id:nt.id,v:nVals()}:null}));
+H?.ready?H.ready(start):start(H?.data);
+}
+</script></body></html>
