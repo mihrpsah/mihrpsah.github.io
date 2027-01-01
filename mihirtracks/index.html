@@ -162,14 +162,19 @@ details summary{cursor:pointer;min-height:var(--ctl);color:var(--sec)}
 #gate form{display:grid;gap:16px;width:min(280px,100%);padding:0}#gate svg{width:72px;height:72px}
 #gate .in{font-size:24px!important;letter-spacing:.3em;min-height:56px}#gate .btn{min-height:44px}
 body.locked{overflow:hidden}body.locked>:not(#gate){visibility:hidden}
+#syNew{display:grid;gap:16px}#syNew a{color:var(--acc)}#syNew ol{margin:0;padding-left:20px;display:grid;gap:8px}
 </style>
 <div id="gate"><form><div id="gL"></div><h2>MihirTracks</h2><label>Access code<input class="in" id="gC" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required></label><p class="err" id="gE" role="alert"></p><button class="btn" id="gB">Open</button></form></div>
+<dialog id="dS" aria-labelledby="dSh"><form id="fS"><h2 id="dSh">Sync</h2><p class="sub2" id="syS"></p>
+<div id="syNew"><ol class="sub2"><li><a id="syR" target="_blank" rel="noopener">Create the private repo</a>. Once only.</li><li><a id="syT" target="_blank" rel="noopener">Create a token</a>. Under Repository access, choose Only select repositories and pick mihirtracks-data.</li><li>Paste the token here. It is kept in this browser only.</li></ol>
+<label>GitHub token<input class="in" id="syK" type="password" autocomplete="off" spellcheck="false"></label></div>
+<p class="err" id="syE" role="status"></p><div class="acts" style="justify-content:end"><button type="button" class="btn two" id="syOff" hidden>Turn off here</button><button type="button" class="btn two" id="syX">Close</button><button class="btn" id="syGo">Turn on sync</button></div></form></dialog>
 <script>
 {
 /* The code screen keeps casual visitors out of the page. It is not what protects the data:
-   tasks never leave the browser they were typed in, so this file holds none of them. */
+   tasks are kept in the browser and, with sync on, in a private GitHub repo. This file holds none of them. */
 document.body.classList.add('locked');
-const SALT='cd6c98a431e5b2b9b4b664438c1c0e1f',HASH='c33dc63ea2806c476ac503a23cc98572ae62eccdb06d20b4901a29cf2f410c8e',N=600000,g=i=>document.getElementById(i),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const SALT='c4003fedc18587d8e22bde0acf93c144',HASH='adeacd7179ea6907ecc0925bafcbde3c4327cd9e61b8c8462180a14cec632bd4',N=600000,g=i=>document.getElementById(i),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 let open;const unlocked=new Promise(r=>open=r);
 const pass=()=>{document.body.classList.remove('locked');g('gate').remove();open()};
@@ -183,23 +188,113 @@ g('gate').querySelector('form').onsubmit=async e=>{e.preventDefault();const E=g(
  b.disabled=false;g('gC').value='';g('gC').focus()};
 if(get(sessionStorage,'mt_open')===HASH)pass();else g('gC').focus();
 
-/* Storage in this browser, shaped like the store the page uses on claude.ai. */
+/* Storage in this browser, shaped like the store the page uses on claude.ai. With sync on, every
+   browser also merges with data.json in a private GitHub repo.
+   Each entry is {d: fields, t: time each field last changed, x: time deleted}. Merging keeps the newest
+   value of each field, so edits made on two devices, or offline, end up the same everywhere. */
 window.MT_LOCAL=true;
-const idb=new Promise((y,n)=>{const q=indexedDB.open('mihirtracks',1);q.onupgradeneeded=()=>{q.result.createObjectStore('docs');
-  [['a41f09c2d7e6','Development'],['b7e20d5518fa','Tweak'],['c93ad4160b7e','Rubbish'],['d05c8ef2a913','Goodwill']].forEach(([i,name],k)=>q.transaction.objectStore('docs').put({kind:'type',name,order:k+1},'options/'+i))};
+const SEED=[['a41f09c2d7e6','Development'],['b7e20d5518fa','Tweak'],['c93ad4160b7e','Rubbish'],['d05c8ef2a913','Goodwill']].map(([i,name],k)=>['options/'+i,{kind:'type',name,order:k+1}]);
+const J=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(J)+']':'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+J(v[k]))+'}':JSON.stringify(v===undefined?null:v);
+const stamp=(d,t)=>({d,t:Object.fromEntries(Object.keys(d).map(k=>[k,t])),x:0});
+const last=e=>Math.max(0,...Object.values(e.t)),alive=e=>!e.x||last(e)>e.x;
+const change=(e,d,whole)=>{e=e||{d:{},t:{},x:0};const now=Math.max(Date.now(),last(e)+1,e.x+1),o={d:{...e.d},t:{...e.t},x:e.x};
+ if(!alive(e)){o.d={};o.t={}}
+ for(const k of Object.keys(d))if(!(k in o.d)||J(o.d[k])!==J(d[k])){o.d[k]=d[k];o.t[k]=now}
+ if(whole)for(const k of Object.keys(o.d))if(!(k in d)){delete o.d[k];o.t[k]=now}
+ return o};
+const merge=(a,b)=>{if(!a)return b;if(!b)return a;const o={d:{},t:{},x:Math.max(a.x,b.x)};
+ for(const k of new Set([...Object.keys(a.t),...Object.keys(b.t)])){const p=a.t[k]??-1,q=b.t[k]??-1,w=p!==q?p>q?a:b:J(a.d[k])>=J(b.d[k])?a:b;o.t[k]=w.t[k];if(k in w.d)o.d[k]=w.d[k]}
+ return alive(o)?o:{d:{},t:{},x:o.x}};
+
+const idb=new Promise((y,n)=>{const q=indexedDB.open('mihirtracks',2);q.onupgradeneeded=e=>{const r=q.result,t=q.transaction;
+  if(e.oldVersion<1)r.createObjectStore('docs');r.createObjectStore('blobs');const s=t.objectStore('docs');
+  if(e.oldVersion<1)SEED.forEach(([k,d])=>s.put(stamp(d,0),k));
+  else{const c=s.openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;const z=SEED.find(x=>x[0]===k.key);k.update(stamp(k.value,z&&J(z[1])===J(k.value)?0:1));k.continue()}}};
  q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();y(q.result)};q.onerror=()=>n(q.error);q.onblocked=()=>n(new Error('blocked'))});
-const act=async(mode,f)=>{const d=await idb;return new Promise((y,n)=>{const t=d.transaction('docs',mode),s=t.objectStore('docs');let out;f(s,v=>out=v);t.oncomplete=()=>y(out);t.onerror=t.onabort=()=>n({code:t.error?.name==='QuotaExceededError'?'quota_exceeded':'unavailable',message:String(t.error)})})};
+const act=async(store,mode,f)=>{const d=await idb;return new Promise((y,n)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;f(s,v=>out=v);t.oncomplete=()=>y(out);t.onerror=t.onabort=()=>n({code:t.error?.name==='QuotaExceededError'?'quota_exceeded':'unavailable',message:String(t.error)})})};
+const all=(s,f)=>{const m={},q=s.openCursor();q.onsuccess=()=>{const k=q.result;if(k){m[k.key]=k.value;k.continue()}else f(m)}};
+
+/* Images live apart from the entries, which hold only a reference to them. */
+const DATA=/^data:image\/(png|jpeg|gif|webp);base64,/,urls=new Map();
+const ref=async u=>{if(!DATA.test(u))return u;const k='gh:'+hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u))).slice(0,40);if(!urls.has(k)){await act('blobs','readwrite',s=>s.put(u,k));urls.set(k,u)}return k};
+const pack=async d=>d.imgs?.length?{...d,imgs:await Promise.all(d.imgs.map(ref))}:d;
+const image=async k=>{if(!urls.has(k)){const u=await act('blobs','readonly',(s,ret)=>{const q=s.get(k);q.onsuccess=()=>ret(q.result)});if(u)urls.set(k,u)}return urls.get(k)};
+const unpack=async d=>d.imgs?.length?{...d,imgs:await Promise.all(d.imgs.map(async k=>await image(k)||k))}:d;
+
 const subs={},bc='BroadcastChannel'in window?new BroadcastChannel('mihirtracks'):null;
-const list=c=>act('readonly',(s,ret)=>{const out=[],q=s.openCursor(IDBKeyRange.bound(c+'/',c+'/\uffff'));q.onsuccess=()=>{const k=q.result;if(k){const v=k.value;out.push({id:k.key.slice(c.length+1),exists:true,data:()=>v});k.continue()}else ret(out)}});
+const list=async c=>{const m=await act('docs','readonly',(s,ret)=>all(s,ret)),out=[];for(const k in m)if(k.startsWith(c+'/')&&alive(m[k])){const v=await unpack(m[k].d);out.push({id:k.slice(c.length+1),exists:true,data:()=>v})}return out};
 const tell=async c=>{const docs=await list(c);(subs[c]||[]).forEach(f=>f({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}))};
 if(bc)bc.onmessage=e=>tell(e.data);
-const done=c=>{bc?.postMessage(c);return tell(c)};
-const db={doc(p){const c=p.split('/')[0];return{
-  set:d=>act('readwrite',s=>s.put(d,p)).then(()=>done(c)),
-  update:d=>act('readwrite',s=>{const q=s.get(p);q.onsuccess=()=>{if(q.result)s.put({...q.result,...d},p);else s.transaction.abort()}}).then(()=>done(c)),
-  delete:()=>act('readwrite',s=>s.delete(p)).then(()=>done(c))}},
+const done=c=>{bc?.postMessage(c);soon(1500);return tell(c)};
+const write=async(p,d,f)=>{d=await pack(d);await act('docs','readwrite',s=>{const q=s.get(p);q.onsuccess=()=>{const e=f(q.result,d);if(e)s.put(e,p);else s.transaction.abort()}});return done(p.split('/')[0])};
+const db={doc:p=>({
+  set:d=>write(p,d,(e,d)=>change(e,d,true)),
+  update:d=>write(p,d,(e,d)=>e&&alive(e)?change(e,d):null),
+  delete:()=>write(p,{},e=>({d:{},t:{},x:Math.max(Date.now(),e?last(e)+1:0,(e?.x||0)+1)}))}),
  collection:c=>({onSnapshot(f,err){(subs[c]??=[]).push(f);tell(c).catch(e=>err?.(e))}})};
 const assets={upload:b=>new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y({id:f.result});f.onerror=()=>n({code:'upstream_error'});f.readAsDataURL(b)})};
+
+/* Sync */
+const REPO='mihrpsah/mihirtracks-data',API='https://api.github.com/repos/'+REPO;
+let token=get(localStorage,'mt_sync')||'',state=token?'busy':'off',why='',at=0,tag='',listing={},seen='',timer,fails=0,running=null,again=false;
+const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=32768)o+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(o)};
+const call=async(path,o={})=>{let r;try{r=await fetch(API+path,{cache:'no-store',...o,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...o.headers}})}catch{throw{k:'net'}}
+ if(r.status===401)throw{k:'auth',m:'GitHub did not accept the token. It may have expired. Make a new one and paste it here.'};
+ if(r.status===429||r.status===403&&r.headers.get('x-ratelimit-remaining')==='0')throw{k:'net'};
+ if(r.status===403)throw{k:'auth',m:'This token can\'t save to '+REPO+'. Give it Contents: Read and write.'};
+ if(r.status>=500)throw{k:'net'};return r};
+const raw={headers:{Accept:'application/vnd.github.raw+json'}};
+const look=async()=>{const r=await call('/contents/',tag?{headers:{'If-None-Match':tag}}:{});if(r.status===304)return;if(r.status===404){listing={};tag='';return}if(!r.ok)throw{k:'net'};listing=Object.fromEntries((await r.json()).map(f=>[f.name,f.sha]));tag=r.headers.get('ETag')||''};
+const mix=remote=>act('docs','readwrite',(s,ret)=>all(s,m=>{const was={...m},hit=new Set;
+ for(const k in remote)m[k]=merge(m[k],remote[k]);
+ const used=new Set,ts=Object.keys(m).filter(k=>k.startsWith('tasks/')&&alive(m[k])).sort((a,b)=>(m[a].t.no||0)-(m[b].t.no||0)||(a<b?-1:1));let top=Math.max(0,...ts.map(k=>+m[k].d.no||0));
+ for(const k of ts){const n=+m[k].d.no;if(used.has(n)){m[k]=change(m[k],{no:++top});used.add(top)}else used.add(n)}
+ for(const k in m)if(!was[k]||J(was[k])!==J(m[k])){s.put(m[k],k);hit.add(k.split('/')[0])}
+ ret({m,hit})}));
+const refs=m=>[...new Set(Object.values(m).filter(alive).flatMap(e=>e.d.imgs||[]).filter(k=>/^gh:[0-9a-f]{40}$/.test(k)))];
+const pics=async()=>{if(!refsHave.ok){const r=await call('/contents/img');refsHave.ok=true;if(r.ok)for(const f of await r.json())refsHave.add(f.name)}return refsHave},refsHave=new Set;
+const once=async()=>{
+ await look();let remote={};const sha=listing['data.json'];
+ if(sha&&sha!==seen){const r=await call('/git/blobs/'+sha,raw);if(!r.ok)throw{k:'net'};let j;try{j=JSON.parse(await r.text())}catch{throw{k:'bad',m:'data.json in '+REPO+' can\'t be read, so nothing was changed. Restore an earlier version of it on GitHub.'}}
+  if(j?.v!==1||!j.docs)throw{k:'bad',m:'data.json in '+REPO+' was not made by this page, so nothing was changed.'};remote=j.docs;once.text=J({docs:remote,v:1})}
+ if(!sha)once.text='';
+ const{m,hit}=await mix(remote);
+ // images first, so an entry never points to one that isn't there
+ for(const k of refs(m)){const f=k.slice(3)+'.txt',u=await image(k);
+  if(!u){const r=await call('/contents/img/'+f,raw);if(r.ok){const t=await r.text();if(DATA.test(t)){await act('blobs','readwrite',s=>s.put(t,k));urls.set(k,t);hit.add('notes')}}}
+  else if(!(await pics()).has(f)){const r=await call('/contents/img/'+f,{method:'PUT',body:JSON.stringify({message:'Add image',content:b64(u)})});if(!r.ok&&r.status!==422)throw{k:r.status===409?'race':'net'};refsHave.add(f)}}
+ if(sha)seen=sha;
+ const text=J({docs:m,v:1});
+ if(text!==once.text){const r=await call('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'Save tasks',content:b64(text),...(sha?{sha}:{})})});
+  if(r.status===409||r.status===422){tag='';seen='';throw{k:'race'}}if(!r.ok)throw{k:r.status===404?'auth':'net',m:'This token can\'t save to '+REPO+'. Give it Contents: Read and write.'};
+  seen=listing['data.json']=(await r.json()).content.sha;tag='';once.text=text}
+ for(const c of hit){bc?.postMessage(c);await tell(c)}};
+const show=()=>{const b=g('bSync');if(!b)return;b.textContent=state==='off'?'Turn on sync':state==='bad'?'Sync stopped':state==='net'?'Offline, will sync later':state==='busy'?'Syncing':'Synced';b.style.color=state==='bad'?'var(--pink)':'';
+ g('syS').textContent=state==='off'?'Off. Tasks are saved in this browser only.':state==='bad'?why:state==='net'?'GitHub can\'t be reached right now. Changes are safe in this browser and will sync later.':state==='busy'?'Syncing.':'On. Last checked at '+new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.';
+ g('syOff').hidden=!token;g('syGo').hidden=!!token&&state!=='bad';g('syNew').hidden=!!token&&state!=='bad'};
+const soon=ms=>{if(!token||state==='bad')return;clearTimeout(timer);timer=setTimeout(sync,ms)};
+const lock=f=>navigator.locks?navigator.locks.request('mt_sync',f):f();
+const sync=()=>{if(!token)return Promise.resolve();if(running){again=true;return running}clearTimeout(timer);
+ running=(async()=>{for(let i=0;;i++)try{await lock(once);if(token){state='on';at=Date.now()}fails=0;break}catch(e){if(e?.k==='race'&&i<6){await new Promise(r=>setTimeout(r,400*2**i+Math.random()*400));continue}
+   if(!token)break;if(e?.k==='auth'||e?.k==='bad'){state='bad';why=e.m}else{state='net';fails++}break}})()
+  .finally(()=>{running=null;show();if(again){again=false;soon(300)}else soon(document.hidden?300000:Math.min(20000*2**Math.min(fails,4),300000))});return running};
+addEventListener('online',()=>soon(0));addEventListener('focus',()=>{if(Date.now()-at>3000)soon(0)});document.addEventListener('visibilitychange',()=>soon(0));
+addEventListener('storage',e=>{if(e.key==='mt_sync'){token=e.newValue||'';state=token?'busy':'off';show();soon(0)}});
+addEventListener('DOMContentLoaded',()=>{
+ const b=document.createElement('button');b.className='lnk';b.id='bSync';g('bBak').after(b);
+ const owner=REPO.split('/')[0],name=REPO.split('/')[1];
+ g('syR').href='https://github.com/new?'+new URLSearchParams({owner,name,visibility:'private'});
+ g('syT').href='https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'MihirTracks '+(/Mobi|Android/i.test(navigator.userAgent)?'phone ':'laptop ')+new Date().toISOString().slice(0,7),target_name:owner,expires_in:366,contents:'write'});
+ b.onclick=()=>{show();g('syE').textContent='';g('dS').showModal()};g('syX').onclick=()=>g('dS').close();
+ g('syOff').onclick=async()=>{const w=token;token='';try{localStorage.removeItem('mt_sync')}catch{}await running;state='off';tag=seen='';show();if(w)g('syE').textContent='Sync is off here. Tasks stay in this browser and on GitHub.'};
+ g('fS').onsubmit=async e=>{e.preventDefault();const E=g('syE'),t=g('syK').value.trim();if(!t){E.textContent='Paste the token first.';return}
+  g('syGo').disabled=true;E.textContent='Checking';await running;const old=token;token=t;
+  try{const r=await call('');if(r.status===404)throw{m:'This token can\'t see '+REPO+'. Check the repo exists and is selected in the token.'};if(!r.ok)throw{k:'net'};if((await r.json()).private!==true)throw{m:REPO+' is public, so anyone could read your tasks. Make it private first.'};
+   state='busy';tag=seen='';refsHave.clear();refsHave.ok=false;await sync();if(state!=='on')throw{k:state,m:state==='bad'?why:''};
+   put(localStorage,'mt_sync',t);g('syK').value='';E.textContent='Sync is on. Do the same on your other device.'}
+  catch(x){token=old;state=old?state:'off';E.textContent=x.m||'GitHub can\'t be reached. Check your connection and try again.'}
+  g('syGo').disabled=false;show()};
+ show();unlocked.then(()=>soon(0))});
 const downloads={save({filename,data}){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data]));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return Promise.resolve()}};
 window.claude={use:n=>unlocked.then(()=>{navigator.storage?.persist?.().catch(()=>{});return{db,assets,downloads}[n]||null})};
 }
@@ -444,7 +539,7 @@ $('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.data
 $('lists').onchange=e=>{const i=e.target.dataset.o,v=e.target.value.trim();if(!i)return;if(!v){e.target.value=oname(i);return}tryit(patch('options',i,{name:v}))};
 
 /* ---- backup: one JSON file that either home of this page can read ---- */
-$('bBak').onclick=()=>{$('bakT').textContent=window.MT_LOCAL?'Tasks and notes are saved in this browser only. Download a backup now and then, and use it to move to another device.':'A file with every task, note, image and list.';$('bakE').textContent='';$('bakD').disabled=!downloads;$('dB').showModal()};
+$('bBak').onclick=()=>{$('bakT').textContent=window.MT_LOCAL?'A file with every task, note, image and list. Use it to bring tasks over from the claude.ai version, or to keep a spare copy.':'A file with every task, note, image and list.';$('bakE').textContent='';$('bakD').disabled=!downloads;$('dB').showModal()};
 $('fB').onsubmit=e=>e.preventDefault();
 const toData=b=>new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)});
 $('bakD').onclick=async()=>{const E=$('bakE');E.textContent='Preparing';const images={};let lost=0;
